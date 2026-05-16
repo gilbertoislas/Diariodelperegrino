@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useFocusEffect } from "expo-router";
 import { storage } from "@/src/utils/storage";
+import { lock, isUnlocked } from "@/src/utils/auth";
 import { COLORS, SPACING, RADIUS } from "@/src/theme";
 
 type Entry = {
@@ -52,9 +53,9 @@ export default function TripieDashboard() {
   };
 
   const logout = () => {
-    Alert.alert("Cerrar sesión", "¿Quieres cerrar tu sesión del Tripié?", [
+    Alert.alert("Cerrar sesión", "¿Quieres bloquear tu sesión del Tripié?", [
       { text: "Cancelar", style: "cancel" },
-      { text: "Salir", onPress: () => router.replace("/(tabs)/tripie") },
+      { text: "Bloquear", onPress: async () => { await lock(); router.replace("/(tabs)/tripie"); } },
     ]);
   };
 

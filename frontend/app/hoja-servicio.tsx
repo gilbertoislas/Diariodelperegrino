@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Share, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { storage } from "@/src/utils/storage";
+import { getCursillo, getUserName } from "@/src/utils/auth";
 import { COLORS, SPACING, RADIUS } from "@/src/theme";
 
 type Entry = any;
@@ -11,7 +12,7 @@ type Entry = any;
 function getWeek(): string[] {
   const days: string[] = [];
   const today = new Date();
-  const d = today.getDay(); // 0 Sun
+  const d = today.getDay();
   const monday = new Date(today);
   monday.setDate(today.getDate() - ((d + 6) % 7));
   for (let i = 0; i < 7; i++) {
@@ -24,15 +25,25 @@ function getWeek(): string[] {
 
 const labels = ["L", "M", "X", "J", "V", "S", "D"];
 
+const ITEM_LABELS: Record<string, Record<string, string>> = {
+  piedad: { ofrecimiento: "Ofrecimiento", meditacion: "Meditación", misa: "Misa", santisimo: "Visita al Santísimo", otro: "Otro" },
+  estudio: { evangelio: "Lectura del Evangelio", guia: "Guía del Peregrino", otro: "Otro" },
+  accion: { contacto: "Contacto personal", testimonio: "Testimonio", reunion: "Reunión de Grupo", otro: "Otro" },
+};
+
 export default function HojaServicio() {
   const router = useRouter();
   const [entries, setEntries] = useState<Entry[]>([]);
+  const [user, setUser] = useState("");
+  const [cursillo, setCursillo] = useState("");
   const week = getWeek();
 
   useEffect(() => {
     (async () => {
       const all = (await storage.getItem<Entry[]>("tripie_entries", [])) ?? [];
       setEntries(all);
+      setUser(await getUserName());
+      setCursillo(await getCursillo());
     })();
   }, []);
 
@@ -46,13 +57,7 @@ export default function HojaServicio() {
 
   const weekData = week.map((d) => {
     const e = entries.find((x) => x.date === d);
-    return {
-      date: d,
-      piedad: score(e, "piedad"),
-      estudio: score(e, "estudio"),
-      accion: score(e, "accion"),
-      hasEntry: !!e,
-    };
+    return { date: d, piedad: score(e, "piedad"), estudio: score(e, "estudio"), accion: score(e, "accion"), hasEntry: !!e };
   });
 
   const avg = (sec: "piedad" | "estudio" | "accion") => {
@@ -61,7 +66,6 @@ export default function HojaServicio() {
   };
 
   const streak = (() => {
-    // consecutive days with at least one task done in any section
     let count = 0;
     for (let i = entries.length - 1; i >= 0; i--) {
       const e = entries[i];
@@ -71,6 +75,51 @@ export default function HojaServicio() {
     return count;
   })();
 
+  const exportSummary = async () => {
+    const lines: string[] = [];
+    lines.push("✝ HOJA DE SERVICIO — Reunión de Grupo");
+    lines.push("");
+    lines.push(`Hermano: ${user || "—"}`);
+    if (cursillo) lines.push(`Cursillo #${cursillo} (¡El mejor! 🌈)`);
+    lines.push(`Semana del ${week[0]} al ${week[6]}`);
+    lines.push("");
+    lines.push("━━━ RESUMEN SEMANAL ━━━");
+    lines.push(`🏠 Piedad:  ${avg("piedad")}%`);
+    lines.push(`🙏 Estudio: ${avg("estudio")}%`);
+    lines.push(`⛪ Acción:  ${avg("accion")}%`);
+    lines.push(`🔥 Racha: ${streak} día(s) consecutivos`);
+    lines.push("");
+    lines.push("━━━ DETALLE POR DÍA ━━━");
+    const weekEntries = entries.filter((e) => week.includes(e.date));
+    if (weekEntries.length === 0) {
+      lines.push("Sin registros esta semana.");
+    } else {
+      for (const e of weekEntries) {
+        lines.push("");
+        lines.push(`📅 ${e.date}`);
+        for (const sec of ["piedad", "estudio", "accion"] as const) {
+          const done = Object.entries(e[sec] || {})
+            .filter(([k, v]) => k !== "reflexion" && v === true)
+            .map(([k]) => ITEM_LABELS[sec][k] || k);
+          const icon = sec === "piedad" ? "🏠" : sec === "estudio" ? "🙏" : "⛪";
+          lines.push(`  ${icon} ${sec.charAt(0).toUpperCase() + sec.slice(1)}: ${done.length > 0 ? done.join(", ") : "—"}`);
+          const refl = (e[sec] || {}).reflexion;
+          if (refl && refl.trim()) lines.push(`     "${refl.trim()}"`);
+        }
+      }
+    }
+    lines.push("");
+    lines.push("De Colores 🌈");
+    lines.push("— Guía del Peregrino app");
+
+    const message = lines.join("\n");
+    try {
+      await Share.share({ message, title: "Hoja de Servicio" });
+    } catch (e) {
+      Alert.alert("Error", "No se pudo compartir el resumen.");
+    }
+  };
+
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <View style={styles.topbar}>
@@ -78,11 +127,14 @@ export default function HojaServicio() {
           <Ionicons name="chevron-back" size={26} color={COLORS.ink} />
         </TouchableOpacity>
         <Text style={styles.topTitle}>Hoja de Servicio</Text>
-        <View style={{ width: 42 }} />
+        <TouchableOpacity onPress={exportSummary} testID="export-btn" style={{ padding: 8 }}>
+          <Ionicons name="share-social" size={22} color={COLORS.primary} />
+        </TouchableOpacity>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={styles.subtitle}>Balance de la semana</Text>
+        <Text style={styles.subtitle}>Balance de la semana del cuarto día</Text>
+        {cursillo ? <Text style={styles.cursillo}>Cursillo #{cursillo} — ¡El mejor! 🌈</Text> : null}
 
         <View style={styles.streakCard}>
           <View>
@@ -95,19 +147,16 @@ export default function HojaServicio() {
         <Text style={styles.h2}>Gráfica del Tripié</Text>
         <View style={styles.chartCard}>
           <View style={styles.chartRow}>
-            {weekData.map((d, i) => {
-              const max = Math.max(d.piedad, d.estudio, d.accion);
-              return (
-                <View key={i} style={styles.chartCol}>
-                  <View style={styles.chartBars}>
-                    <View style={[styles.bar, { height: 80 * d.piedad, backgroundColor: COLORS.primary }]} />
-                    <View style={[styles.bar, { height: 80 * d.estudio, backgroundColor: COLORS.gold }]} />
-                    <View style={[styles.bar, { height: 80 * d.accion, backgroundColor: COLORS.accent }]} />
-                  </View>
-                  <Text style={styles.chartLabel}>{labels[i]}</Text>
+            {weekData.map((d, i) => (
+              <View key={i} style={styles.chartCol}>
+                <View style={styles.chartBars}>
+                  <View style={[styles.bar, { height: 80 * d.piedad, backgroundColor: COLORS.primary }]} />
+                  <View style={[styles.bar, { height: 80 * d.estudio, backgroundColor: COLORS.gold }]} />
+                  <View style={[styles.bar, { height: 80 * d.accion, backgroundColor: COLORS.accent }]} />
                 </View>
-              );
-            })}
+                <Text style={styles.chartLabel}>{labels[i]}</Text>
+              </View>
+            ))}
           </View>
           <View style={styles.legend}>
             <Legend color={COLORS.primary} label="Piedad" />
@@ -122,6 +171,12 @@ export default function HojaServicio() {
           <SummaryCard emoji="🙏" label="Estudio" pct={avg("estudio")} color={COLORS.gold} />
           <SummaryCard emoji="⛪" label="Acción" pct={avg("accion")} color={COLORS.accent} />
         </View>
+
+        <TouchableOpacity onPress={exportSummary} style={styles.exportBig} testID="export-big-btn">
+          <Ionicons name="share-social" size={20} color={COLORS.card} />
+          <Text style={styles.exportText}>Exportar para Reunión de Grupo</Text>
+        </TouchableOpacity>
+        <Text style={styles.exportHint}>Comparte tu resumen por WhatsApp, correo o cualquier app.</Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -151,8 +206,9 @@ const styles = StyleSheet.create({
   topbar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8 },
   topTitle: { color: COLORS.ink, fontSize: 17, fontWeight: "700" },
   scroll: { padding: SPACING.lg, paddingBottom: SPACING.xxl },
-  subtitle: { color: COLORS.muted, fontSize: 13, marginBottom: SPACING.md },
-  streakCard: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: COLORS.card, padding: SPACING.lg, borderRadius: RADIUS.lg, borderWidth: 1, borderColor: COLORS.border },
+  subtitle: { color: COLORS.muted, fontSize: 13, marginBottom: 2 },
+  cursillo: { color: COLORS.gold, fontSize: 13, fontWeight: "700", marginBottom: SPACING.md },
+  streakCard: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: COLORS.card, padding: SPACING.lg, borderRadius: RADIUS.lg, borderWidth: 1, borderColor: COLORS.border, marginTop: SPACING.sm },
   streakLabel: { color: COLORS.muted, fontSize: 12, fontWeight: "700", letterSpacing: 1 },
   streakNum: { color: COLORS.primary, fontSize: 32, fontWeight: "800" },
   h2: { color: COLORS.ink, fontSize: 16, fontWeight: "700", marginTop: SPACING.xl, marginBottom: SPACING.sm },
@@ -167,4 +223,7 @@ const styles = StyleSheet.create({
   sumCard: { flex: 1, backgroundColor: COLORS.card, padding: SPACING.md, borderRadius: RADIUS.md, alignItems: "center", borderLeftWidth: 3 },
   sumLabel: { color: COLORS.ink, fontWeight: "600", marginTop: 4, fontSize: 13 },
   sumPct: { fontSize: 22, fontWeight: "800", marginTop: 4 },
+  exportBig: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, backgroundColor: COLORS.primary, padding: SPACING.md, borderRadius: RADIUS.md, marginTop: SPACING.xl },
+  exportText: { color: COLORS.card, fontWeight: "700", fontSize: 15 },
+  exportHint: { color: COLORS.muted, fontSize: 12, textAlign: "center", marginTop: 8, fontStyle: "italic" },
 });

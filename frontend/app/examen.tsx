@@ -1,24 +1,45 @@
-import { useState, useEffect } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput } from "react-native";
+import { useState, useEffect, useCallback } from "react";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useRouter, useFocusEffect } from "expo-router";
 import { EXAMEN_CONCIENCIA_PASOS } from "@/src/data/prayers";
 import { storage } from "@/src/utils/storage";
+import { hasAccount, isUnlocked } from "@/src/utils/auth";
 import { COLORS, SPACING, RADIUS } from "@/src/theme";
 
 export default function Examen() {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [note, setNote] = useState("");
+  const [authState, setAuthState] = useState<"loading" | "ok" | "need-auth">("loading");
+
+  const checkAuth = useCallback(async () => {
+    const unlocked = await isUnlocked();
+    if (unlocked) {
+      setAuthState("ok");
+      return true;
+    }
+    const exists = await hasAccount();
+    router.replace(`/tripie-auth?mode=${exists ? "login" : "register"}&redirect=examen` as any);
+    setAuthState("need-auth");
+    return false;
+  }, [router]);
+
+  useFocusEffect(
+    useCallback(() => {
+      checkAuth();
+    }, [checkAuth])
+  );
 
   useEffect(() => {
+    if (authState !== "ok") return;
     (async () => {
       const today = new Date().toISOString().slice(0, 10);
       const n = (await storage.secureGet<string>(`examen_${today}`, "")) ?? "";
       setNote(n);
     })();
-  }, []);
+  }, [authState]);
 
   const saveNote = async (txt: string) => {
     setNote(txt);
@@ -26,13 +47,24 @@ export default function Examen() {
     await storage.secureSet(`examen_${today}`, txt);
   };
 
+  if (authState !== "ok") {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <View style={styles.loadingBox}>
+          <ActivityIndicator color={COLORS.primary} />
+          <Text style={{ color: COLORS.muted, marginTop: 12 }}>Verificando...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <View style={styles.topbar}>
         <TouchableOpacity onPress={() => router.back()} testID="back-btn" style={{ padding: 8 }}>
           <Ionicons name="chevron-back" size={26} color={COLORS.ink} />
         </TouchableOpacity>
-        <Text style={styles.topTitle}>Examen de Conciencia</Text>
+        <Text style={styles.topTitle}>Examen de Conciencia 🔒</Text>
         <View style={{ width: 42 }} />
       </View>
 
@@ -52,11 +84,7 @@ export default function Examen() {
           <TouchableOpacity onPress={() => setStep(Math.max(0, step - 1))} disabled={step === 0} testID="prev-step">
             <Ionicons name="chevron-back-circle" size={44} color={step === 0 ? COLORS.border : COLORS.primary} />
           </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => setStep(Math.min(EXAMEN_CONCIENCIA_PASOS.length - 1, step + 1))}
-            disabled={step === EXAMEN_CONCIENCIA_PASOS.length - 1}
-            testID="next-step"
-          >
+          <TouchableOpacity onPress={() => setStep(Math.min(EXAMEN_CONCIENCIA_PASOS.length - 1, step + 1))} disabled={step === EXAMEN_CONCIENCIA_PASOS.length - 1} testID="next-step">
             <Ionicons name="chevron-forward-circle" size={44} color={step === EXAMEN_CONCIENCIA_PASOS.length - 1 ? COLORS.border : COLORS.primary} />
           </TouchableOpacity>
         </View>
@@ -65,15 +93,7 @@ export default function Examen() {
           <Ionicons name="lock-closed" size={14} color={COLORS.accent} />
           <Text style={styles.diaryHeaderText}>Diario espiritual privado (cifrado en tu dispositivo)</Text>
         </View>
-        <TextInput
-          testID="diary-input"
-          value={note}
-          onChangeText={saveNote}
-          placeholder="Escribe tu reflexión de hoy..."
-          placeholderTextColor={COLORS.muted}
-          multiline
-          style={styles.input}
-        />
+        <TextInput testID="diary-input" value={note} onChangeText={saveNote} placeholder="Escribe tu reflexión de hoy..." placeholderTextColor={COLORS.muted} multiline style={styles.input} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -81,8 +101,9 @@ export default function Examen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.bg },
+  loadingBox: { flex: 1, alignItems: "center", justifyContent: "center" },
   topbar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8 },
-  topTitle: { color: COLORS.ink, fontSize: 17, fontWeight: "700" },
+  topTitle: { color: COLORS.ink, fontSize: 16, fontWeight: "700" },
   scroll: { padding: SPACING.lg, paddingBottom: SPACING.xxl },
   label: { color: COLORS.gold, fontSize: 11, fontWeight: "700", letterSpacing: 1.5 },
   card: { backgroundColor: COLORS.card, padding: SPACING.lg, borderRadius: RADIUS.lg, marginTop: SPACING.md, borderLeftWidth: 4, borderLeftColor: COLORS.primary },
