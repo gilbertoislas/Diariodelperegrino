@@ -1,11 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useFocusEffect } from "expo-router";
 import { EXAMEN_CONCIENCIA_PASOS } from "@/src/data/prayers";
 import { storage } from "@/src/utils/storage";
-import { hasAccount, isUnlocked } from "@/src/utils/auth";
+import { hasAccount, isUnlocked, lock } from "@/src/utils/auth";
 import { COLORS, SPACING, RADIUS } from "@/src/theme";
 
 export default function Examen() {
@@ -26,11 +26,7 @@ export default function Examen() {
     return false;
   }, [router]);
 
-  useFocusEffect(
-    useCallback(() => {
-      checkAuth();
-    }, [checkAuth])
-  );
+  useFocusEffect(useCallback(() => { checkAuth(); }, [checkAuth]));
 
   useEffect(() => {
     if (authState !== "ok") return;
@@ -45,6 +41,13 @@ export default function Examen() {
     setNote(txt);
     const today = new Date().toISOString().slice(0, 10);
     await storage.secureSet(`examen_${today}`, txt);
+  };
+
+  const lockSession = () => {
+    Alert.alert("Bloquear sesión", "¿Quieres bloquear tu sesión? Tendrás que ingresar tu contraseña de nuevo.", [
+      { text: "Cancelar", style: "cancel" },
+      { text: "Bloquear", onPress: async () => { await lock(); router.replace("/(tabs)"); } },
+    ]);
   };
 
   if (authState !== "ok") {
@@ -64,8 +67,10 @@ export default function Examen() {
         <TouchableOpacity onPress={() => router.back()} testID="back-btn" style={{ padding: 8 }}>
           <Ionicons name="chevron-back" size={26} color={COLORS.ink} />
         </TouchableOpacity>
-        <Text style={styles.topTitle}>Examen de Conciencia 🔒</Text>
-        <View style={{ width: 42 }} />
+        <Text style={styles.topTitle}>Examen 🔒</Text>
+        <TouchableOpacity onPress={lockSession} testID="lock-examen-btn" style={{ padding: 8 }}>
+          <Ionicons name="lock-closed" size={22} color={COLORS.primary} />
+        </TouchableOpacity>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>

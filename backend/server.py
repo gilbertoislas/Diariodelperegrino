@@ -138,7 +138,7 @@ async def prayer_of_the_day():
         prayer_id = "angelus"
     else:
         moment = "noche"
-        prayer_id = "examen_conciencia"
+        prayer_id = "oracion_noche"
     return {"moment": moment, "prayer_id": prayer_id}
 
 
