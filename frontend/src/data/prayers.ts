@@ -82,6 +82,18 @@ export const PRAYERS: Prayer[] = [
     text: "Alma de Cristo, santifícame. Cuerpo de Cristo, sálvame. Sangre de Cristo, embriágame. Agua del costado de Cristo, lávame. Pasión de Cristo, confórtame. ¡Oh, buen Jesús!, óyeme. Dentro de tus llagas, escóndeme. No permitas que me aparte de Ti. Del enemigo malo, defiéndeme. En la hora de mi muerte, llámame. Y mándame ir a Ti, para que con tus Santos te alabe, por los siglos de los siglos. Amén.",
   },
   {
+    id: "meditacion_preparatoria",
+    title: "Oración Preparatoria (Meditación)",
+    category: "meditacion",
+    text: "Ven, Espíritu Santo, llena los corazones de tus fieles y enciende en ellos el fuego de tu amor. Envía, Señor, tu Espíritu y todo será creado. Y renovarás todas las cosas.\n\nPadre Dios, que iluminaste los corazones de tus hijos con la luz del Espíritu Santo, haznos dóciles a tu Espíritu, para gustar siempre del bien y gozar de su consuelo. Por Cristo nuestro Señor. Amén.\n\nCreo, Señor, que estás aquí presente. Aunque mis ojos no te vean, te siente mi fe. Aparta de mí los pensamientos extraños. Haz que comprenda las verdades que en esta meditación quieres enseñarme. Que me decida a practicarlas. Tu siervo te escucha. ¡Habla, Señor, a mi alma!\n\nSanta María, medianera de todas las gracias, ayúdame para que escuche y siga la voz del Señor.",
+  },
+  {
+    id: "meditacion_gracias",
+    title: "Acción de Gracias a la Meditación",
+    category: "meditacion",
+    text: "Te doy gracias, Padre, por los buenos pensamientos y propósitos que me has inspirado en esta meditación. Te ofrezco como respuesta el compromiso de ser fiel a lo que me has pedido; concédeme las gracias necesarias para llevarlo a la práctica.\n\nSanta María, Madre de Dios, ruega por nosotros ahora y en todo momento. Amén.",
+  },
+  {
     id: "salve_regina",
     title: "Salve Regina",
     category: "basicas",

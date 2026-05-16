@@ -8,6 +8,7 @@ import { COLORS, SPACING, RADIUS } from "@/src/theme";
 
 const CATEGORIES = [
   { id: "all", label: "Todas" },
+  { id: "meditacion", label: "Meditación" },
   { id: "manana", label: "Mañana" },
   { id: "noche", label: "Noche" },
   { id: "basicas", label: "Básicas" },

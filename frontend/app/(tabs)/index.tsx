@@ -66,26 +66,59 @@ export default function Home() {
           </View>
         </TouchableOpacity>
 
+        <Text style={styles.sectionTitle}>Meditación</Text>
+        <View style={styles.meditationGrid}>
+          <TouchableOpacity
+            testID="med-preparatoria"
+            style={[styles.medCard, { backgroundColor: "#3D5A47" }]}
+            activeOpacity={0.85}
+            onPress={() => router.push("/prayer/meditacion_preparatoria")}
+          >
+            <Ionicons name="leaf" size={28} color={COLORS.card} />
+            <Text style={styles.medTitle}>Oración Preparatoria</Text>
+            <Text style={styles.medSub}>Antes de meditar</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            testID="med-gracias"
+            style={[styles.medCard, { backgroundColor: COLORS.goldDark }]}
+            activeOpacity={0.85}
+            onPress={() => router.push("/prayer/meditacion_gracias")}
+          >
+            <Ionicons name="sparkles" size={28} color={COLORS.card} />
+            <Text style={styles.medTitle}>Acción de Gracias</Text>
+            <Text style={styles.medSub}>Al terminar</Text>
+          </TouchableOpacity>
+        </View>
+
         <Text style={styles.sectionTitle}>Evangelio del día</Text>
-        <View style={styles.gospelCard}>
+        <TouchableOpacity
+          testID="gospel-card"
+          style={styles.gospelCard}
+          activeOpacity={0.85}
+          onPress={() => router.push("/evangelio")}
+        >
           {gospel ? (
             <>
-              <Text style={styles.gospelRef}>{gospel.reference}</Text>
-              <Text style={styles.gospelText} numberOfLines={5}>
+              <View style={styles.gospelHead}>
+                <Text style={styles.gospelRef}>{gospel.reference}</Text>
+                <Ionicons name="chevron-forward" size={18} color={COLORS.primary} />
+              </View>
+              <Text style={styles.gospelText} numberOfLines={4}>
                 {gospel.text}
               </Text>
+              <Text style={styles.gospelLink}>Leer completo →</Text>
             </>
           ) : (
             <Text style={styles.gospelText}>Cargando lectura...</Text>
           )}
-        </View>
+        </TouchableOpacity>
 
         <Text style={styles.sectionTitle}>Acceso rápido</Text>
         <View style={styles.quickGrid}>
           <QuickCard icon="flower" label="Rosario" onPress={() => router.push("/rosario")} testID="quick-rosario" />
           <QuickCard icon="git-branch" label="Vía Crucis" onPress={() => router.push("/viacrucis")} testID="quick-viacrucis" />
           <QuickCard icon="moon" label="Examen" onPress={() => router.push("/examen")} testID="quick-examen" />
-          <QuickCard icon="lock-closed" label="Tripié" onPress={() => router.push("/tripie")} testID="quick-tripie" />
+          <QuickCard icon="church" iconLib="custom" label="Misa" onPress={() => router.push("/misa")} testID="quick-misa" />
         </View>
 
         <View style={{ height: SPACING.xxl }} />
@@ -94,11 +127,11 @@ export default function Home() {
   );
 }
 
-function QuickCard({ icon, label, onPress, testID }: any) {
+function QuickCard({ icon, iconLib, label, onPress, testID }: any) {
   return (
     <TouchableOpacity testID={testID} style={styles.quickCard} onPress={onPress} activeOpacity={0.7}>
       <View style={styles.quickIconWrap}>
-        <Ionicons name={icon} size={22} color={COLORS.primary} />
+        <Ionicons name={iconLib === "custom" ? "book" : icon} size={22} color={COLORS.primary} />
       </View>
       <Text style={styles.quickLabel}>{label}</Text>
     </TouchableOpacity>
@@ -116,7 +149,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primary,
     borderRadius: RADIUS.xl,
     padding: SPACING.lg,
-    marginBottom: SPACING.lg,
+    marginBottom: SPACING.md,
     shadowColor: COLORS.primaryDark,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.18,
@@ -137,6 +170,10 @@ const styles = StyleSheet.create({
     marginTop: SPACING.md,
     textTransform: "uppercase",
   },
+  meditationGrid: { flexDirection: "row", gap: SPACING.sm, marginBottom: SPACING.md },
+  medCard: { flex: 1, borderRadius: RADIUS.lg, padding: SPACING.md, minHeight: 110 },
+  medTitle: { color: COLORS.card, fontSize: 15, fontWeight: "700", marginTop: 8 },
+  medSub: { color: "rgba(255,255,255,0.8)", fontSize: 12, marginTop: 2 },
   gospelCard: {
     backgroundColor: COLORS.card,
     borderRadius: RADIUS.lg,
@@ -145,8 +182,10 @@ const styles = StyleSheet.create({
     borderLeftColor: COLORS.gold,
     marginBottom: SPACING.md,
   },
-  gospelRef: { color: COLORS.primary, fontWeight: "700", fontSize: 13, marginBottom: 6 },
+  gospelHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 },
+  gospelRef: { color: COLORS.primary, fontWeight: "700", fontSize: 13 },
   gospelText: { color: COLORS.inkSoft, fontSize: 14, lineHeight: 21 },
+  gospelLink: { color: COLORS.primary, fontWeight: "700", fontSize: 12, marginTop: 8 },
   quickGrid: { flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm },
   quickCard: {
     width: "47%",

@@ -12,8 +12,10 @@ export default function RootLayout() {
         <Stack.Screen name="rosario" />
         <Stack.Screen name="viacrucis" />
         <Stack.Screen name="examen" />
+        <Stack.Screen name="misa" />
+        <Stack.Screen name="evangelio" />
         <Stack.Screen name="tripie-auth" options={{ presentation: "modal" }} />
-        <Stack.Screen name="tripie" />
+        <Stack.Screen name="tripie-dashboard" />
         <Stack.Screen name="hoja-servicio" />
       </Stack>
     </SafeAreaProvider>
