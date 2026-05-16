@@ -1,0 +1,97 @@
+import { useState, useEffect } from "react";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import { EXAMEN_CONCIENCIA_PASOS } from "@/src/data/prayers";
+import { storage } from "@/src/utils/storage";
+import { COLORS, SPACING, RADIUS } from "@/src/theme";
+
+export default function Examen() {
+  const router = useRouter();
+  const [step, setStep] = useState(0);
+  const [note, setNote] = useState("");
+
+  useEffect(() => {
+    (async () => {
+      const today = new Date().toISOString().slice(0, 10);
+      const n = (await storage.secureGet<string>(`examen_${today}`, "")) ?? "";
+      setNote(n);
+    })();
+  }, []);
+
+  const saveNote = async (txt: string) => {
+    setNote(txt);
+    const today = new Date().toISOString().slice(0, 10);
+    await storage.secureSet(`examen_${today}`, txt);
+  };
+
+  return (
+    <SafeAreaView style={styles.safe} edges={["top"]}>
+      <View style={styles.topbar}>
+        <TouchableOpacity onPress={() => router.back()} testID="back-btn" style={{ padding: 8 }}>
+          <Ionicons name="chevron-back" size={26} color={COLORS.ink} />
+        </TouchableOpacity>
+        <Text style={styles.topTitle}>Examen de Conciencia</Text>
+        <View style={{ width: 42 }} />
+      </View>
+
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <Text style={styles.label}>PASO {step + 1} DE {EXAMEN_CONCIENCIA_PASOS.length}</Text>
+        <View style={styles.card}>
+          <Text style={styles.text}>{EXAMEN_CONCIENCIA_PASOS[step]}</Text>
+        </View>
+
+        <View style={styles.dots}>
+          {EXAMEN_CONCIENCIA_PASOS.map((_, i) => (
+            <View key={i} style={[styles.dot, i === step && styles.dotActive]} />
+          ))}
+        </View>
+
+        <View style={styles.navRow}>
+          <TouchableOpacity onPress={() => setStep(Math.max(0, step - 1))} disabled={step === 0} testID="prev-step">
+            <Ionicons name="chevron-back-circle" size={44} color={step === 0 ? COLORS.border : COLORS.primary} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => setStep(Math.min(EXAMEN_CONCIENCIA_PASOS.length - 1, step + 1))}
+            disabled={step === EXAMEN_CONCIENCIA_PASOS.length - 1}
+            testID="next-step"
+          >
+            <Ionicons name="chevron-forward-circle" size={44} color={step === EXAMEN_CONCIENCIA_PASOS.length - 1 ? COLORS.border : COLORS.primary} />
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.diaryHeader}>
+          <Ionicons name="lock-closed" size={14} color={COLORS.accent} />
+          <Text style={styles.diaryHeaderText}>Diario espiritual privado (cifrado en tu dispositivo)</Text>
+        </View>
+        <TextInput
+          testID="diary-input"
+          value={note}
+          onChangeText={saveNote}
+          placeholder="Escribe tu reflexión de hoy..."
+          placeholderTextColor={COLORS.muted}
+          multiline
+          style={styles.input}
+        />
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: COLORS.bg },
+  topbar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8 },
+  topTitle: { color: COLORS.ink, fontSize: 17, fontWeight: "700" },
+  scroll: { padding: SPACING.lg, paddingBottom: SPACING.xxl },
+  label: { color: COLORS.gold, fontSize: 11, fontWeight: "700", letterSpacing: 1.5 },
+  card: { backgroundColor: COLORS.card, padding: SPACING.lg, borderRadius: RADIUS.lg, marginTop: SPACING.md, borderLeftWidth: 4, borderLeftColor: COLORS.primary },
+  text: { color: COLORS.ink, fontSize: 17, lineHeight: 26 },
+  dots: { flexDirection: "row", justifyContent: "center", gap: 6, marginTop: SPACING.md },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: COLORS.border },
+  dotActive: { backgroundColor: COLORS.primary, width: 24 },
+  navRow: { flexDirection: "row", justifyContent: "space-around", marginTop: SPACING.md },
+  diaryHeader: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: SPACING.xl, marginBottom: SPACING.sm },
+  diaryHeaderText: { color: COLORS.accent, fontSize: 12, fontWeight: "600" },
+  input: { backgroundColor: COLORS.card, borderRadius: RADIUS.md, padding: SPACING.md, color: COLORS.ink, fontSize: 15, minHeight: 140, borderWidth: 1, borderColor: COLORS.border, textAlignVertical: "top" },
+});
