@@ -18,6 +18,7 @@ export default function TripieAuth() {
 
   const goNext = () => {
     if (redirect === "examen") router.replace("/examen");
+    else if (redirect === "cuarto-dia") router.replace("/cuarto-dia");
     else router.replace("/tripie-dashboard");
   };
 
@@ -45,9 +46,9 @@ export default function TripieAuth() {
         }
         await register(user, pass, cursillo);
         Alert.alert(
-          "¡De Colores! 🎉",
-          `¡Bienvenido, ${user.trim()}!\n\nTu Cursillo #${cursillo.trim()} es el MEJOR. 🌈\n\n¡Sigue siendo fermento en tu ambiente!`,
-          [{ text: "Amén", onPress: goNext }]
+          "¡De Colores! 🌈",
+          `¡El Cursillo #${cursillo.trim()} es el MEJOR!\n\n¡Bienvenido, ${user.trim()}!\nQue sigas siendo fermento en tu ambiente. ✝`,
+          [{ text: "¡De Colores!", onPress: goNext }]
         );
       } else {
         const ok = await login(user, pass);

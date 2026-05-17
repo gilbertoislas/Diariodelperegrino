@@ -61,6 +61,16 @@ export default function Home() {
     await storage.setItem("quick_access", next);
   };
 
+  const goProtected = async (target: "/prayer/meditacion_preparatoria" | "/prayer/meditacion_gracias" | "/cuarto-dia") => {
+    const unlocked = await isUnlocked();
+    if (unlocked) {
+      router.push(target as any);
+      return;
+    }
+    const exists = await hasAccount();
+    router.push(`/tripie-auth?mode=${exists ? "login" : "register"}&redirect=cuarto-dia` as any);
+  };
+
   const today = new Date().toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
 
   return (
@@ -82,19 +92,30 @@ export default function Home() {
           <View style={styles.heroFooter}><Ionicons name="arrow-forward" size={20} color={COLORS.card} /></View>
         </TouchableOpacity>
 
-        <Text style={styles.sectionTitle}>Meditación</Text>
+        <Text style={styles.sectionTitle}>Meditación 🔒</Text>
         <View style={styles.meditationGrid}>
-          <TouchableOpacity testID="med-preparatoria" style={[styles.medCard, { backgroundColor: "#3D5A47" }]} activeOpacity={0.85} onPress={() => router.push("/prayer/meditacion_preparatoria")}>
+          <TouchableOpacity testID="med-preparatoria" style={[styles.medCard, { backgroundColor: "#3D5A47" }]} activeOpacity={0.85} onPress={() => goProtected("/prayer/meditacion_preparatoria")}>
             <Ionicons name="leaf" size={28} color={COLORS.card} />
             <Text style={styles.medTitle}>Oración Preparatoria</Text>
             <Text style={styles.medSub}>Antes de meditar</Text>
           </TouchableOpacity>
-          <TouchableOpacity testID="med-gracias" style={[styles.medCard, { backgroundColor: COLORS.goldDark }]} activeOpacity={0.85} onPress={() => router.push("/prayer/meditacion_gracias")}>
+          <TouchableOpacity testID="med-gracias" style={[styles.medCard, { backgroundColor: COLORS.goldDark }]} activeOpacity={0.85} onPress={() => goProtected("/prayer/meditacion_gracias")}>
             <Ionicons name="sparkles" size={28} color={COLORS.card} />
             <Text style={styles.medTitle}>Acción de Gracias</Text>
             <Text style={styles.medSub}>Al terminar</Text>
           </TouchableOpacity>
         </View>
+
+        <TouchableOpacity testID="cuarto-dia-btn" style={styles.cuartoDiaBtn} activeOpacity={0.9} onPress={() => goProtected("/cuarto-dia")}>
+          <View style={styles.cuartoDiaIcon}>
+            <Ionicons name="shield-checkmark" size={24} color={COLORS.gold} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.cuartoDiaTitle}>4to Día</Text>
+            <Text style={styles.cuartoDiaSub}>Meditación · Examen · Tripié (privado)</Text>
+          </View>
+          <Ionicons name="lock-closed" size={20} color={COLORS.gold} />
+        </TouchableOpacity>
 
         <Text style={styles.sectionTitle}>Evangelio del día</Text>
         <TouchableOpacity testID="gospel-card" style={styles.gospelCard} activeOpacity={0.85} onPress={() => router.push("/evangelio")}>
@@ -185,10 +206,14 @@ const styles = StyleSheet.create({
   heroSubtitle: { color: "rgba(255,255,255,0.75)", fontSize: 14 },
   heroFooter: { marginTop: SPACING.md, alignSelf: "flex-end" },
   sectionTitle: { color: COLORS.ink, fontSize: 13, fontWeight: "700", letterSpacing: 1.2, marginBottom: SPACING.sm, marginTop: SPACING.md, textTransform: "uppercase" },
-  meditationGrid: { flexDirection: "row", gap: SPACING.sm, marginBottom: SPACING.md },
+  meditationGrid: { flexDirection: "row", gap: SPACING.sm, marginBottom: SPACING.sm },
   medCard: { flex: 1, borderRadius: RADIUS.lg, padding: SPACING.md, minHeight: 110 },
   medTitle: { color: COLORS.card, fontSize: 15, fontWeight: "700", marginTop: 8 },
   medSub: { color: "rgba(255,255,255,0.8)", fontSize: 12, marginTop: 2 },
+  cuartoDiaBtn: { flexDirection: "row", alignItems: "center", gap: SPACING.md, backgroundColor: COLORS.primaryDark, borderRadius: RADIUS.lg, padding: SPACING.md, marginBottom: SPACING.md, borderWidth: 1, borderColor: COLORS.gold },
+  cuartoDiaIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(201,169,97,0.18)", alignItems: "center", justifyContent: "center" },
+  cuartoDiaTitle: { color: COLORS.gold, fontSize: 17, fontWeight: "700", letterSpacing: 0.5 },
+  cuartoDiaSub: { color: "rgba(255,255,255,0.78)", fontSize: 12, marginTop: 2 },
   gospelCard: { backgroundColor: COLORS.card, borderRadius: RADIUS.lg, padding: SPACING.md, borderLeftWidth: 3, borderLeftColor: COLORS.gold, marginBottom: SPACING.md },
   gospelHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 },
   gospelRef: { color: COLORS.primary, fontWeight: "700", fontSize: 13 },
