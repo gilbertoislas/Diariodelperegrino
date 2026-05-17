@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Redirect } from "expo-router";
 import { View, ActivityIndicator } from "react-native";
-import { hasAccount, getUserName, getCursillo } from "@/src/utils/auth";
+import { hasAccount, getUserName, getCursillo, lock } from "@/src/utils/auth";
 import { COLORS } from "@/src/theme";
 
 export default function Index() {
@@ -9,6 +9,8 @@ export default function Index() {
 
   useEffect(() => {
     (async () => {
+      // Always lock session at app boot — Examen/Tripié must re-ask
+      await lock();
       const exists = await hasAccount();
       if (exists) {
         const name = await getUserName();

@@ -1,21 +1,23 @@
-import { useEffect, useState, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useFocusEffect } from "expo-router";
-import { hasAccount, isUnlocked, lock, getCursillo } from "@/src/utils/auth";
+import { hasAccount, isUnlocked, lock, getCursillo, getUserName } from "@/src/utils/auth";
 import { COLORS, SPACING, RADIUS } from "@/src/theme";
 
 export default function CuartoDia() {
   const router = useRouter();
   const [authState, setAuthState] = useState<"loading" | "ok" | "redirecting">("loading");
   const [cursillo, setCursillo] = useState("");
+  const [user, setUser] = useState("");
 
   const checkAuth = useCallback(async () => {
     const unlocked = await isUnlocked();
     if (unlocked) {
       setAuthState("ok");
       setCursillo(await getCursillo());
+      setUser(await getUserName());
       return;
     }
     const exists = await hasAccount();
@@ -56,31 +58,9 @@ export default function CuartoDia() {
       <ScrollView contentContainerStyle={styles.scroll}>
         <Text style={styles.label}>VIVIR EL 4TO DÍA</Text>
         <Text style={styles.title}>Sección Privada</Text>
+        {user ? <Text style={styles.userText}>Hola, {user}</Text> : null}
         {cursillo ? <Text style={styles.cursillo}>Cursillo #{cursillo} — ¡El mejor! 🌈</Text> : null}
         <Text style={styles.subtitle}>"Cristo cuenta contigo... ¡Cuenta con Cristo!"</Text>
-
-        <Text style={styles.h2}>Meditación</Text>
-        <TouchableOpacity testID="cd-prep" style={[styles.card, { backgroundColor: "#3D5A47" }]} onPress={() => router.push("/prayer/meditacion_preparatoria")}>
-          <View style={styles.cardLeft}>
-            <Ionicons name="leaf" size={28} color={COLORS.card} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.cardTitle}>Oración Preparatoria</Text>
-            <Text style={styles.cardSub}>Antes de meditar</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={20} color={COLORS.card} />
-        </TouchableOpacity>
-
-        <TouchableOpacity testID="cd-gracias" style={[styles.card, { backgroundColor: COLORS.goldDark }]} onPress={() => router.push("/prayer/meditacion_gracias")}>
-          <View style={styles.cardLeft}>
-            <Ionicons name="sparkles" size={28} color={COLORS.card} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.cardTitle}>Acción de Gracias</Text>
-            <Text style={styles.cardSub}>Al terminar la meditación</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={20} color={COLORS.card} />
-        </TouchableOpacity>
 
         <Text style={styles.h2}>Examen de Conciencia</Text>
         <TouchableOpacity testID="cd-examen" style={[styles.card, { backgroundColor: COLORS.primary }]} onPress={() => router.push("/examen")}>
@@ -89,7 +69,7 @@ export default function CuartoDia() {
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.cardTitle}>Examen diario</Text>
-            <Text style={styles.cardSub}>Diario espiritual privado</Text>
+            <Text style={styles.cardSub}>Reflexión + diario espiritual</Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color={COLORS.card} />
         </TouchableOpacity>
@@ -101,7 +81,7 @@ export default function CuartoDia() {
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.cardTitle}>Piedad · Estudio · Acción</Text>
-            <Text style={styles.cardSub}>Check list + reflexiones</Text>
+            <Text style={styles.cardSub}>Check list + reflexiones diarias</Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color={COLORS.card} />
         </TouchableOpacity>
@@ -124,7 +104,8 @@ const styles = StyleSheet.create({
   scroll: { padding: SPACING.lg, paddingBottom: SPACING.xxl },
   label: { color: COLORS.gold, fontSize: 11, fontWeight: "700", letterSpacing: 1.5 },
   title: { color: COLORS.ink, fontSize: 28, fontWeight: "700", marginTop: 4 },
-  cursillo: { color: COLORS.gold, fontWeight: "700", marginTop: 4, fontSize: 13 },
+  userText: { color: COLORS.ink, marginTop: 4, fontWeight: "600" },
+  cursillo: { color: COLORS.gold, fontWeight: "700", marginTop: 2, fontSize: 13 },
   subtitle: { color: COLORS.inkSoft, fontStyle: "italic", marginTop: 4, marginBottom: SPACING.md, fontSize: 14 },
   h2: { color: COLORS.muted, fontSize: 12, fontWeight: "700", letterSpacing: 1.2, marginTop: SPACING.lg, marginBottom: SPACING.sm, textTransform: "uppercase" },
   card: { flexDirection: "row", alignItems: "center", borderRadius: RADIUS.lg, padding: SPACING.md, marginBottom: SPACING.sm, gap: SPACING.md },
