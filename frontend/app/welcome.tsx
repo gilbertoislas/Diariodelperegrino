@@ -15,6 +15,9 @@ export default function Welcome() {
   const slide = useRef(new Animated.Value(40)).current;
 
   useEffect(() => {
+    // Auto-lock session on app open so Examen/Tripié always require password
+    lock();
+
     Animated.parallel([
       Animated.timing(fade, { toValue: 1, duration: 800, useNativeDriver: true }),
       Animated.timing(slide, { toValue: 0, duration: 800, useNativeDriver: true }),
