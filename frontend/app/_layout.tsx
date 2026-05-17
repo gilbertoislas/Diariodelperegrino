@@ -8,6 +8,7 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="welcome" options={{ headerShown: false, animation: "fade" }} />
         <Stack.Screen name="prayer/[id]" options={{ headerShown: false, presentation: "card" }} />
         <Stack.Screen name="rosario" />
         <Stack.Screen name="viacrucis" />

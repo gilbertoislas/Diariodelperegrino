@@ -92,14 +92,14 @@ export default function Home() {
           <View style={styles.heroFooter}><Ionicons name="arrow-forward" size={20} color={COLORS.card} /></View>
         </TouchableOpacity>
 
-        <Text style={styles.sectionTitle}>Meditación 🔒</Text>
+        <Text style={styles.sectionTitle}>Meditación</Text>
         <View style={styles.meditationGrid}>
-          <TouchableOpacity testID="med-preparatoria" style={[styles.medCard, { backgroundColor: "#3D5A47" }]} activeOpacity={0.85} onPress={() => goProtected("/prayer/meditacion_preparatoria")}>
+          <TouchableOpacity testID="med-preparatoria" style={[styles.medCard, { backgroundColor: "#3D5A47" }]} activeOpacity={0.85} onPress={() => router.push("/prayer/meditacion_preparatoria")}>
             <Ionicons name="leaf" size={28} color={COLORS.card} />
             <Text style={styles.medTitle}>Oración Preparatoria</Text>
             <Text style={styles.medSub}>Antes de meditar</Text>
           </TouchableOpacity>
-          <TouchableOpacity testID="med-gracias" style={[styles.medCard, { backgroundColor: COLORS.goldDark }]} activeOpacity={0.85} onPress={() => goProtected("/prayer/meditacion_gracias")}>
+          <TouchableOpacity testID="med-gracias" style={[styles.medCard, { backgroundColor: COLORS.goldDark }]} activeOpacity={0.85} onPress={() => router.push("/prayer/meditacion_gracias")}>
             <Ionicons name="sparkles" size={28} color={COLORS.card} />
             <Text style={styles.medTitle}>Acción de Gracias</Text>
             <Text style={styles.medSub}>Al terminar</Text>
