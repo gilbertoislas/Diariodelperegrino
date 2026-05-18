@@ -107,6 +107,18 @@ export default function Home() {
           </TouchableOpacity>
         </View>
 
+        <TouchableOpacity testID="meditacion-diaria-card" style={styles.diariaCard} activeOpacity={0.9} onPress={() => router.push("/meditacion-diaria")}>
+          <View style={styles.diariaIcon}>
+            <Ionicons name="rose" size={24} color={COLORS.card} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.diariaLabel}>VATICANO · HOY</Text>
+            <Text style={styles.diariaTitle}>Meditación diaria</Text>
+            <Text style={styles.diariaSub}>Reflexión del Santo Padre</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={COLORS.card} />
+        </TouchableOpacity>
+
         <TouchableOpacity testID="cuarto-dia-btn" style={styles.cuartoDiaBtn} activeOpacity={0.9} onPress={() => goProtected("/cuarto-dia")}>
           <View style={styles.cuartoDiaIcon}>
             <Ionicons name="shield-checkmark" size={24} color={COLORS.gold} />
@@ -215,6 +227,11 @@ const styles = StyleSheet.create({
   cuartoDiaIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(201,169,97,0.18)", alignItems: "center", justifyContent: "center" },
   cuartoDiaTitle: { color: COLORS.gold, fontSize: 17, fontWeight: "700", letterSpacing: 0.5 },
   cuartoDiaSub: { color: "rgba(255,255,255,0.78)", fontSize: 12, marginTop: 2 },
+  diariaCard: { flexDirection: "row", alignItems: "center", gap: SPACING.md, backgroundColor: "#3D5A47", borderRadius: RADIUS.lg, padding: SPACING.md, marginBottom: SPACING.md, marginTop: SPACING.sm },
+  diariaIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(255,255,255,0.18)", alignItems: "center", justifyContent: "center" },
+  diariaLabel: { color: COLORS.gold, fontSize: 10, fontWeight: "800", letterSpacing: 1.2 },
+  diariaTitle: { color: COLORS.card, fontSize: 16, fontWeight: "700", marginTop: 2 },
+  diariaSub: { color: "rgba(255,255,255,0.8)", fontSize: 12, marginTop: 1 },
   gospelCard: { backgroundColor: COLORS.card, borderRadius: RADIUS.lg, padding: SPACING.md, borderLeftWidth: 3, borderLeftColor: COLORS.gold, marginBottom: SPACING.md },
   gospelHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 },
   gospelRef: { color: COLORS.primary, fontWeight: "700", fontSize: 13 },

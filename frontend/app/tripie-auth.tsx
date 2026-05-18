@@ -1,10 +1,14 @@
 import { useState } from "react";
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { Audio } from "expo-av";
 import { login, register } from "@/src/utils/auth";
+import { notify } from "@/src/utils/confirm";
 import { COLORS, SPACING, RADIUS } from "@/src/theme";
+
+const DE_COLORES_MP3 = "https://customer-assets.emergentagent.com/job_guia-fe-diaria/artifacts/xmtaf0hn_De%20Colores%20Inicio.mp3";
 
 export default function TripieAuth() {
   const { mode, redirect } = useLocalSearchParams<{ mode: string; redirect?: string }>();
@@ -22,38 +26,53 @@ export default function TripieAuth() {
     else router.replace("/tripie-dashboard");
   };
 
+  const playDeColores = async () => {
+    try {
+      await Audio.setAudioModeAsync({ playsInSilentModeIOS: true, shouldDuckAndroid: true });
+      const { sound } = await Audio.Sound.createAsync({ uri: DE_COLORES_MP3 }, { shouldPlay: true, volume: 1.0 });
+      sound.setOnPlaybackStatusUpdate((status: any) => {
+        if (status.didJustFinish) {
+          sound.unloadAsync().catch(() => {});
+        }
+      });
+    } catch (e) {
+      console.log("De Colores audio failed", e);
+    }
+  };
+
   const submit = async () => {
     if (!user.trim() || !pass) {
-      Alert.alert("Atención", "Usuario y contraseña son obligatorios.");
+      notify("Atención", "Usuario y contraseña son obligatorios.");
       return;
     }
     if (pass.length < 4) {
-      Alert.alert("Atención", "La contraseña debe tener al menos 4 caracteres.");
+      notify("Atención", "La contraseña debe tener al menos 4 caracteres.");
       return;
     }
     setLoading(true);
     try {
       if (isRegister) {
         if (pass !== pass2) {
-          Alert.alert("Atención", "Las contraseñas no coinciden.");
+          notify("Atención", "Las contraseñas no coinciden.");
           setLoading(false);
           return;
         }
         if (!cursillo.trim()) {
-          Alert.alert("Atención", "Por favor ingresa tu número de cursillo.");
+          notify("Atención", "Por favor ingresa tu número de cursillo.");
           setLoading(false);
           return;
         }
         await register(user, pass, cursillo);
-        Alert.alert(
+        playDeColores();
+        notify(
           "¡De Colores! 🌈",
-          `¡El Cursillo #${cursillo.trim()} es el MEJOR!\n\n¡Bienvenido, ${user.trim()}!\nQue sigas siendo fermento en tu ambiente. ✝`,
-          [{ text: "¡De Colores!", onPress: goNext }]
+          `¡El Cursillo #${cursillo.trim()} es el MEJOR!\n\n¡Bienvenido, ${user.trim()}!\nQue sigas siendo fermento en tu ambiente. ✝`
         );
+        setTimeout(goNext, 100);
       } else {
         const ok = await login(user, pass);
         if (ok) goNext();
-        else Alert.alert("Error", "Usuario o contraseña incorrectos.");
+        else notify("Error", "Usuario o contraseña incorrectos.");
       }
     } finally {
       setLoading(false);

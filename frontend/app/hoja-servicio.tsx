@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Share, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Share, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { storage } from "@/src/utils/storage";
 import { getCursillo, getUserName } from "@/src/utils/auth";
+import { notify } from "@/src/utils/confirm";
 import { COLORS, SPACING, RADIUS } from "@/src/theme";
 
 type Entry = any;
@@ -114,9 +115,38 @@ export default function HojaServicio() {
 
     const message = lines.join("\n");
     try {
+      if (Platform.OS === "web") {
+        // Try Web Share API first
+        const navAny = typeof navigator !== "undefined" ? (navigator as any) : null;
+        if (navAny && typeof navAny.share === "function") {
+          try {
+            await navAny.share({ title: "Hoja de Servicio", text: message });
+            return;
+          } catch {
+            // fall through to copy
+          }
+        }
+        // Fallback: copy to clipboard + download as .txt
+        if (navAny && navAny.clipboard && navAny.clipboard.writeText) {
+          await navAny.clipboard.writeText(message);
+        }
+        if (typeof document !== "undefined") {
+          const blob = new Blob([message], { type: "text/plain;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `hoja-servicio-${week[0]}.txt`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }
+        notify("✓ Resumen copiado y descargado", "Se copió al portapapeles y se descargó como archivo .txt. Pégalo en WhatsApp o donde lo necesites.");
+        return;
+      }
       await Share.share({ message, title: "Hoja de Servicio" });
     } catch (e) {
-      Alert.alert("Error", "No se pudo compartir el resumen.");
+      notify("Error", "No se pudo compartir el resumen.");
     }
   };
 
