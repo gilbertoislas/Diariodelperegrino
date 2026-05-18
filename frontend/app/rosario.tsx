@@ -11,6 +11,7 @@ export default function Rosario() {
   const misterio = getMisterioOfDay();
   const [currentMisterio, setCurrentMisterio] = useState(0); // 0-4
   const [aves, setAves] = useState(0);
+  const [showOrac, setShowOrac] = useState(false);
 
   const tapAve = () => {
     if (aves < 10) setAves(aves + 1);
@@ -99,9 +100,43 @@ export default function Rosario() {
           </TouchableOpacity>
         )}
 
+        <TouchableOpacity onPress={() => setShowOrac((s) => !s)} style={styles.oracToggle} testID="show-oraciones">
+          <Ionicons name={showOrac ? "chevron-up" : "chevron-down"} size={18} color={COLORS.primary} />
+          <Text style={styles.oracToggleText}>{showOrac ? "Ocultar oraciones" : "Ver Padre Nuestro · Ave María · Gloria"}</Text>
+        </TouchableOpacity>
+
+        {showOrac && (
+          <View style={styles.oracBox}>
+            <View style={styles.oracItem}>
+              <Text style={styles.oracTitle}>Padre Nuestro</Text>
+              <Text style={styles.oracText}>
+                Padre nuestro, que estás en el cielo, santificado sea tu Nombre; venga a nosotros tu reino; hágase tu voluntad en la tierra como en el cielo. Danos hoy nuestro pan de cada día; perdona nuestras ofensas, como también nosotros perdonamos a los que nos ofenden; no nos dejes caer en la tentación, y líbranos del mal. Amén.
+              </Text>
+            </View>
+            <View style={styles.oracItem}>
+              <Text style={styles.oracTitle}>Ave María</Text>
+              <Text style={styles.oracText}>
+                Dios te salve, María, llena eres de gracia; el Señor es contigo. Bendita Tú eres entre todas las mujeres, y bendito es el fruto de tu vientre, Jesús. Santa María, Madre de Dios, ruega por nosotros pecadores, ahora y en la hora de nuestra muerte. Amén.
+              </Text>
+            </View>
+            <View style={styles.oracItem}>
+              <Text style={styles.oracTitle}>Gloria</Text>
+              <Text style={styles.oracText}>
+                Gloria al Padre, al Hijo y al Espíritu Santo, como era en el principio, ahora y siempre, por los siglos de los siglos. Amén.
+              </Text>
+            </View>
+            <View style={styles.oracItem}>
+              <Text style={styles.oracTitle}>Oración de Fátima (después del Gloria)</Text>
+              <Text style={styles.oracText}>
+                Oh, Jesús mío, perdona nuestros pecados, líbranos del fuego del infierno, lleva al cielo a todas las almas, especialmente a las más necesitadas de tu misericordia. Amén.
+              </Text>
+            </View>
+          </View>
+        )}
+
         <View style={styles.quoteBox}>
           <Text style={styles.quote}>
-            "El Rosario meditado se reza con un Padre Nuestro, diez Aves Marías y un Gloria, cinco veces, meditando cada Misterio."
+            “El Rosario meditado se reza con un Padre Nuestro, diez Aves Marías y un Gloria, cinco veces, meditando cada Misterio.”
           </Text>
         </View>
       </ScrollView>
@@ -137,4 +172,10 @@ const styles = StyleSheet.create({
   resetText: { color: COLORS.primary, fontWeight: "600" },
   quoteBox: { backgroundColor: "#FDF5EA", padding: SPACING.md, borderRadius: RADIUS.md, marginTop: SPACING.lg },
   quote: { color: COLORS.inkSoft, fontStyle: "italic", lineHeight: 22, fontSize: 14 },
+  oracToggle: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "center", marginTop: SPACING.lg, padding: 8 },
+  oracToggleText: { color: COLORS.primary, fontWeight: "700", fontSize: 13 },
+  oracBox: { backgroundColor: COLORS.card, borderRadius: RADIUS.lg, padding: SPACING.md, marginTop: SPACING.sm, borderWidth: 1, borderColor: COLORS.border, gap: SPACING.md },
+  oracItem: { paddingBottom: SPACING.sm, borderBottomWidth: 1, borderBottomColor: COLORS.border },
+  oracTitle: { color: COLORS.primary, fontWeight: "800", fontSize: 14, marginBottom: 4 },
+  oracText: { color: COLORS.inkSoft, fontSize: 14, lineHeight: 21 },
 });

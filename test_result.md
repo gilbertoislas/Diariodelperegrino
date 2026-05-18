@@ -101,3 +101,112 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: |
+  Mobile app "Diario del Peregrino" (originally "Guía del Peregrino"). Features:
+  - Tripié del Cuarto Día privado (Piedad, Estudio, Acción) con auth local
+  - Examen de Conciencia + Hoja de Servicio con gráfica
+  - Oraciones, Misa paso a paso, Rosario interactivo, Vía Crucis
+  - Confesión: checklists Contra Dios/prójimo/uno mismo
+  - Push notifications para recordatorios diarios
+  - TTS para escuchar oraciones, modo oscuro, perfil
+
+backend:
+  - task: "Existing endpoints TTS/Gospel/Meditation/Prayer-of-day"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "No backend changes this session. Sólo re-verificación rápida de que los endpoints existentes siguen respondiendo 200."
+        - working: true
+          agent: "testing"
+          comment: "Smoke test PASS 6/6 contra https://guia-fe-diaria.preview.emergentagent.com/api. Resultados: (1) GET /api/ → 200 status:ok. (2) GET /api/prayer-of-the-day → 200 en 0.18s, body={moment:'noche', prayer_id:'oracion_noche'}. (3) GET /api/gospel/today → 200 en 0.68s, sirviendo el FALLBACK curado (Mt 5,14-16) porque publication.evangelizo.ws/v2/.../2026-05-18/languages/ES sigue devolviendo 404 — comportamiento esperado, fallback funciona correctamente. (4) GET /api/meditacion-diaria → 200 en 0.15s, devuelve {date,title,reference,text,source,source_url}. (5) POST /api/tts {text,voice:'nova'} → 200 en 2.46s (muy por debajo del umbral de 15s), devuelve JSON {audio_base64, mime:'audio/mpeg', voice:'nova'} con 43,680 bytes de MP3 válido vía OpenAI TTS routed por Emergent gateway. NOTA contractual: el review-request menciona 'GET /api/tts?text=hola → binary stream', pero la implementación real es POST /api/tts → JSON con base64. GET devuelve 405 Method Not Allowed (esperado). El frontend ya consume la versión POST/base64, así que no es regresión — sólo discrepancia entre el texto del review-request y la implementación. No se modificó código."
+
+frontend:
+  - task: "Confesión module nuevo"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/confesion.tsx + frontend/src/data/confesion.ts"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Nuevo módulo. 3 secciones (Dios/Prójimo/Uno mismo) con checklist + 5 pasos de confesión + Acto de Contrición. Agregado a Devociones tab y al picker de acceso rápido."
+
+  - task: "Push Notifications con expo-notifications"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/utils/notifications.ts + frontend/app/(tabs)/perfil.tsx + frontend/app.json"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Wired up expo-notifications con DAILY trigger. Picker de hora en Perfil (iOS modal, Android nativo). Configurados permisos POST_NOTIFICATIONS/VIBRATE/etc en app.json y plugin de expo-notifications. En web siempre falla — eso es esperado."
+
+  - task: "Rosario con oraciones Padre Nuestro/Ave María/Gloria"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/rosario.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Agregado toggle colapsable con textos completos de Padre Nuestro, Ave María, Gloria y Oración de Fátima."
+
+  - task: "Misa con tarjeta de Lecturas del día"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/misa.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Agregada tarjeta al tope que linkea a /evangelio para lecturas del día."
+
+  - task: "App rebrand a 'Diario del Peregrino'"
+    implemented: true
+    working: "NA"
+    file: "frontend/app.json + varios"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Actualizado app.json (name+slug+scheme), todas las referencias visibles. La referencia 'Guía del Peregrino' queda solo como categoría de Estudio en el Tripié (apropiado: el documento se llama así)."
+
+metadata:
+  created_by: "main_agent"
+  version: "1.1"
+  test_sequence: 1
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Confesión module nuevo"
+    - "Push Notifications con expo-notifications"
+    - "Rosario con oraciones Padre Nuestro/Ave María/Gloria"
+    - "Misa con tarjeta de Lecturas del día"
+    - "Existing endpoints TTS/Gospel/Meditation/Prayer-of-day"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+    - agent: "main"
+      message: "Sesión: añadí módulo Confesión completo, notificaciones push reales con time picker, oraciones en Rosario, tarjeta de lecturas en Misa, y rebrand del app. Necesito que el backend testing agent verifique que los endpoints /api/tts, /api/gospel/today, /api/meditacion-diaria, /api/prayer-of-the-day siguen funcionando. NO se modificó backend en esta sesión, sólo es smoke test."
+    - agent: "testing"
+      message: "Smoke test backend COMPLETO — 6/6 PASS. Todos los endpoints responden 200 vía REACT_APP_BACKEND_URL público. (1) /api/prayer-of-the-day OK, 0.18s. (2) /api/gospel/today OK 0.68s — sirve el fallback curado porque Evangelizo API devuelve 404 (comportamiento esperado, fallback funciona). (3) /api/meditacion-diaria OK 0.15s. (4) POST /api/tts OK 2.46s (muy debajo del umbral 15s), devuelve JSON con audio_base64 (43KB MP3 vía OpenAI TTS por gateway de Emergent). DISCREPANCIA DE CONTRATO en el review-request: pide 'GET /api/tts?text=hola → binary audio/mpeg', pero el endpoint real es POST y devuelve JSON con base64 — devuelve 405 al GET (esperado). El frontend ya consume la versión POST/base64, así que no es regresión. Backend listo. NO se modificó código."

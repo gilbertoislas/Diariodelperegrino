@@ -29,7 +29,7 @@ openai_client = AsyncOpenAI(
     base_url="https://integrations.emergentagent.com/llm",
 )
 
-app = FastAPI(title="Guía del Peregrino API")
+app = FastAPI(title="Diario del Peregrino API")
 api_router = APIRouter(prefix="/api")
 
 
@@ -48,7 +48,7 @@ class GospelResponse(BaseModel):
 
 @api_router.get("/")
 async def root():
-    return {"message": "Guía del Peregrino API", "status": "ok"}
+    return {"message": "Diario del Peregrino API", "status": "ok"}
 
 
 @api_router.post("/tts")

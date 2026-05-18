@@ -82,6 +82,18 @@ export default function Misa() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
+        <TouchableOpacity testID="lecturas-card" style={styles.lecturasCard} activeOpacity={0.85} onPress={() => router.push("/evangelio")}>
+          <View style={styles.lecturasIcon}>
+            <Ionicons name="book" size={22} color={COLORS.gold} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.lecturasLabel}>LECTURAS DEL DÍA</Text>
+            <Text style={styles.lecturasTitle}>Evangelio · Liturgia de hoy</Text>
+            <Text style={styles.lecturasSub}>Toca para abrir las lecturas completas</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={COLORS.card} />
+        </TouchableOpacity>
+
         <Text style={styles.label}>PASO {idx + 1} DE {MISA_STEPS.length}</Text>
         <Text style={styles.title}>{current.title}</Text>
         <View style={styles.divider} />

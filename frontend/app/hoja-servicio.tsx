@@ -111,7 +111,7 @@ export default function HojaServicio() {
     }
     lines.push("");
     lines.push("De Colores 🌈");
-    lines.push("— Guía del Peregrino app");
+    lines.push("— Diario del Peregrino app");
 
     const message = lines.join("\n");
     try {

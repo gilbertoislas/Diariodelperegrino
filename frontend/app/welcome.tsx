@@ -63,7 +63,7 @@ export default function Welcome() {
           <Text style={styles.deColores}>¡De Colores!</Text>
           <Text style={styles.tagline}>"Cristo cuenta contigo... ¡Cuenta con Cristo!"</Text>
 
-          <Text style={styles.appName}>GUÍA DEL PEREGRINO</Text>
+          <Text style={styles.appName}>DIARIO DEL PEREGRINO</Text>
         </Animated.View>
 
         <TouchableOpacity testID="skip-welcome" onPress={() => router.replace("/(tabs)")} style={styles.skip}>

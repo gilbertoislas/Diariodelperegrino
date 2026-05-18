@@ -1,18 +1,22 @@
 import { useEffect, useState, useCallback } from "react";
-import { View, Text, StyleSheet, ScrollView, Switch, TouchableOpacity, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Switch, TouchableOpacity, Alert, Platform, Modal } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useFocusEffect } from "expo-router";
+import DateTimePicker from "@react-native-community/datetimepicker";
 import { storage } from "@/src/utils/storage";
 import { hasAccount, getUserName, getCursillo, lock } from "@/src/utils/auth";
 import { setDarkMode } from "@/src/utils/themeContext";
 import { confirm, notify } from "@/src/utils/confirm";
+import { enableReminders, disableReminders, isEnabled as notifEnabled, getReminderTime, setReminderTime, scheduleDailyReminder } from "@/src/utils/notifications";
 import { COLORS, SPACING, RADIUS } from "@/src/theme";
 
 export default function Perfil() {
   const router = useRouter();
   const [darkMode, setDarkModeState] = useState(false);
-  const [notif, setNotif] = useState(true);
+  const [notif, setNotif] = useState(false);
+  const [notifTime, setNotifTime] = useState<{ hour: number; minute: number }>({ hour: 8, minute: 0 });
+  const [showTimePicker, setShowTimePicker] = useState(false);
   const [voice, setVoice] = useState<"female" | "male">("female");
   const [fontSize, setFontSize] = useState<"sm" | "md" | "lg">("md");
   const [accountExists, setAccountExists] = useState(false);
@@ -21,7 +25,8 @@ export default function Perfil() {
 
   const refresh = useCallback(async () => {
     setDarkModeState((await storage.getItem<boolean>("pref_dark", false)) ?? false);
-    setNotif((await storage.getItem<boolean>("pref_notif", true)) ?? true);
+    setNotif(await notifEnabled());
+    setNotifTime(await getReminderTime());
     setVoice(((await storage.getItem<string>("pref_voice", "female")) ?? "female") as any);
     setFontSize(((await storage.getItem<string>("pref_fontsize", "md")) ?? "md") as any);
     const exists = await hasAccount();
@@ -44,6 +49,36 @@ export default function Perfil() {
       v ? "Modo oscuro guardado 🌙" : "Modo claro guardado ☀",
       "Cierra y vuelve a abrir la aplicación para que todos los colores se actualicen completamente."
     );
+  };
+
+  const toggleNotif = async (v: boolean) => {
+    if (v) {
+      const res = await enableReminders();
+      setNotif(res.ok);
+      if (res.ok) {
+        const t = await getReminderTime();
+        notify("Recordatorios activados 🔔", `Te avisaremos cada día a las ${pad(t.hour)}:${pad(t.minute)} para tu Tripié.`);
+      } else {
+        notify("No se pudieron activar", res.reason || "Intenta de nuevo.");
+      }
+    } else {
+      await disableReminders();
+      setNotif(false);
+      notify("Recordatorios desactivados", "Ya no recibirás avisos diarios.");
+    }
+  };
+
+  const onTimePicked = async (event: any, date?: Date) => {
+    setShowTimePicker(Platform.OS === "ios");
+    if (event.type === "dismissed" || !date) return;
+    const h = date.getHours();
+    const m = date.getMinutes();
+    setNotifTime({ hour: h, minute: m });
+    await setReminderTime(h, m);
+    if (notif) {
+      const ok = await scheduleDailyReminder(h, m);
+      if (ok) notify("Hora actualizada", `Tu recordatorio diario ahora será a las ${pad(h)}:${pad(m)}.`);
+    }
   };
 
   const createOrEditUser = () => {
@@ -180,11 +215,45 @@ export default function Perfil() {
           </Section>
         )}
 
-        <Text style={styles.footer}>Guía del Peregrino · v1.0{"\n"}Hecho con fe ✝</Text>
+        <Text style={styles.footer}>Diario del Peregrino · v1.0{"\n"}Hecho con fe ✝</Text>
       </ScrollView>
+
+      {showTimePicker && (
+        Platform.OS === "ios" ? (
+          <Modal transparent animationType="slide" onRequestClose={() => setShowTimePicker(false)}>
+            <View style={styles.modalBg}>
+              <View style={styles.timeModal}>
+                <View style={styles.timeModalHead}>
+                  <Text style={styles.timeModalTitle}>Hora del recordatorio</Text>
+                  <TouchableOpacity onPress={() => setShowTimePicker(false)} testID="close-time-picker">
+                    <Text style={styles.timeModalDone}>Listo</Text>
+                  </TouchableOpacity>
+                </View>
+                <DateTimePicker
+                  value={(() => { const d = new Date(); d.setHours(notifTime.hour); d.setMinutes(notifTime.minute); return d; })()}
+                  mode="time"
+                  display="spinner"
+                  onChange={onTimePicked}
+                  textColor={COLORS.ink}
+                />
+              </View>
+            </View>
+          </Modal>
+        ) : (
+          <DateTimePicker
+            value={(() => { const d = new Date(); d.setHours(notifTime.hour); d.setMinutes(notifTime.minute); return d; })()}
+            mode="time"
+            is24Hour
+            display="clock"
+            onChange={onTimePicked}
+          />
+        )
+      )}
     </SafeAreaView>
   );
 }
+
+function pad(n: number): string { return String(n).padStart(2, "0"); }
 
 function Section({ title, children }: any) {
   return (
@@ -233,4 +302,11 @@ const styles = StyleSheet.create({
   dangerTitle: { color: "#B45309", fontSize: 15, fontWeight: "600" },
   dangerSub: { color: COLORS.muted, fontSize: 12, marginTop: 2 },
   footer: { textAlign: "center", color: COLORS.muted, fontSize: 12, marginTop: SPACING.xl, lineHeight: 18 },
+  timeRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, paddingLeft: 28, borderTopWidth: 1, borderTopColor: COLORS.border },
+  timeText: { color: COLORS.primary, fontWeight: "700", fontSize: 15 },
+  modalBg: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
+  timeModal: { backgroundColor: COLORS.bg, padding: SPACING.lg, borderTopLeftRadius: 20, borderTopRightRadius: 20 },
+  timeModalHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: SPACING.md },
+  timeModalTitle: { color: COLORS.ink, fontSize: 17, fontWeight: "700" },
+  timeModalDone: { color: COLORS.primary, fontWeight: "700", fontSize: 16 },
 });

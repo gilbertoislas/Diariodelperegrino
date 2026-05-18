@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Modal } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Modal, Image } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useFocusEffect } from "expo-router";
@@ -19,6 +19,7 @@ const ALL_QUICK: Record<string, { icon: any; label: string; route: string }> = {
   santisimo: { icon: "flame", label: "Santísimo", route: "/prayer/santisimo" },
   horaapostolica: { icon: "compass", label: "Hora Apost.", route: "/prayer/horaapostolica" },
   decolores: { icon: "musical-notes", label: "De Colores 🎵", route: "/de-colores" },
+  confesion: { icon: "shield-checkmark", label: "Confesión", route: "/confesion" },
   tripie: { icon: "shield-checkmark", label: "Tripié", route: "/(tabs)/tripie" },
   hoja: { icon: "bar-chart", label: "Hoja Serv.", route: "/hoja-servicio" },
 };
@@ -79,9 +80,16 @@ export default function Home() {
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.scroll} refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={COLORS.primary} />}>
         <View style={styles.header}>
-          <Text style={styles.date}>{today.charAt(0).toUpperCase() + today.slice(1)}</Text>
-          <Text style={styles.greeting}>Guía del Peregrino</Text>
-          <Text style={styles.subtitle}>Paz y bien, hermano.</Text>
+          <View style={styles.headerRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.date}>{today.charAt(0).toUpperCase() + today.slice(1)}</Text>
+              <Text style={styles.greeting}>Diario del Peregrino</Text>
+              <Text style={styles.subtitle}>Paz y bien, hermano.</Text>
+            </View>
+            <View style={styles.jesusCircle}>
+              <Image source={{ uri: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Christus_Pantokrator_Sinai.jpg/300px-Christus_Pantokrator_Sinai.jpg" }} style={styles.jesusImg} />
+            </View>
+          </View>
         </View>
 
         <TouchableOpacity testID="prayer-of-day-card" style={styles.heroCard} activeOpacity={0.9} onPress={() => router.push(`/prayer/${prayerId}`)}>
@@ -210,6 +218,9 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.bg },
   scroll: { padding: SPACING.lg, paddingBottom: SPACING.xxl },
   header: { marginBottom: SPACING.lg },
+  headerRow: { flexDirection: "row", alignItems: "center", gap: SPACING.md },
+  jesusCircle: { width: 72, height: 72, borderRadius: 36, borderWidth: 2, borderColor: COLORS.gold, padding: 2, alignItems: "center", justifyContent: "center" },
+  jesusImg: { width: 64, height: 64, borderRadius: 32 },
   date: { color: COLORS.muted, fontSize: 13, marginBottom: 4, letterSpacing: 0.5 },
   greeting: { color: COLORS.ink, fontSize: 28, fontWeight: "700", letterSpacing: -0.5 },
   subtitle: { color: COLORS.inkSoft, fontSize: 15, marginTop: 4, fontStyle: "italic" },
