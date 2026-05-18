@@ -18,6 +18,7 @@ const ALL_QUICK: Record<string, { icon: any; label: string; route: string }> = {
   sabatina: { icon: "star", label: "Sabatina", route: "/prayer/sabatina" },
   santisimo: { icon: "flame", label: "Santísimo", route: "/prayer/santisimo" },
   horaapostolica: { icon: "compass", label: "Hora Apost.", route: "/prayer/horaapostolica" },
+  decolores: { icon: "musical-notes", label: "De Colores 🎵", route: "/de-colores" },
   tripie: { icon: "shield-checkmark", label: "Tripié", route: "/(tabs)/tripie" },
   hoja: { icon: "bar-chart", label: "Hoja Serv.", route: "/hoja-servicio" },
 };

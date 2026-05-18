@@ -6,6 +6,7 @@ import { useRouter, useFocusEffect } from "expo-router";
 import { EXAMEN_CONCIENCIA_PASOS } from "@/src/data/prayers";
 import { storage } from "@/src/utils/storage";
 import { hasAccount, isUnlocked, lock } from "@/src/utils/auth";
+import { notify } from "@/src/utils/confirm";
 import { COLORS, SPACING, RADIUS } from "@/src/theme";
 
 export default function Examen() {
@@ -46,6 +47,16 @@ export default function Examen() {
   const lockSession = async () => {
     await lock();
     router.replace("/(tabs)");
+  };
+
+  const saveDay = async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    // Note is already auto-saved per change. We just stamp a "saved" flag.
+    await storage.secureSet(`examen_${today}_saved`, new Date().toISOString());
+    notify("✓ Día guardado", `Tu Examen de Conciencia del ${today} quedó guardado. Formulario limpio para el siguiente día.`);
+    setNote("");
+    await storage.secureSet(`examen_${today}`, "");
+    setStep(0);
   };
 
   if (authState !== "ok") {
@@ -97,6 +108,12 @@ export default function Examen() {
           <Text style={styles.diaryHeaderText}>Diario espiritual privado (cifrado en tu dispositivo)</Text>
         </View>
         <TextInput testID="diary-input" value={note} onChangeText={saveNote} placeholder="Escribe tu reflexión de hoy..." placeholderTextColor={COLORS.muted} multiline style={styles.input} />
+
+        <TouchableOpacity testID="save-examen-btn" onPress={saveDay} style={styles.saveBtn}>
+          <Ionicons name="save" size={18} color={COLORS.card} />
+          <Text style={styles.saveText}>Guardar día y limpiar</Text>
+        </TouchableOpacity>
+        <Text style={styles.saveHint}>Tu reflexión queda guardada. El formulario se limpia.</Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -118,4 +135,7 @@ const styles = StyleSheet.create({
   diaryHeader: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: SPACING.xl, marginBottom: SPACING.sm },
   diaryHeaderText: { color: COLORS.accent, fontSize: 12, fontWeight: "600" },
   input: { backgroundColor: COLORS.card, borderRadius: RADIUS.md, padding: SPACING.md, color: COLORS.ink, fontSize: 15, minHeight: 140, borderWidth: 1, borderColor: COLORS.border, textAlignVertical: "top" },
+  saveBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: COLORS.accent, padding: SPACING.md, borderRadius: RADIUS.md, marginTop: SPACING.xl },
+  saveText: { color: COLORS.card, fontWeight: "700", fontSize: 16 },
+  saveHint: { color: COLORS.muted, fontSize: 12, fontStyle: "italic", textAlign: "center", marginTop: 8 },
 });

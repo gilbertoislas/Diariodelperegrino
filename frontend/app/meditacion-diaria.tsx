@@ -33,10 +33,9 @@ export default function MeditacionDiaria() {
             <View style={styles.divider} />
             <Text style={styles.body}>{m.text}</Text>
 
-            <TouchableOpacity style={styles.sourceBox} onPress={() => Linking.openURL(m.source_url)}>
-              <Ionicons name="link" size={16} color={COLORS.primary} />
+            <TouchableOpacity style={styles.sourceBox} onPress={() => {}}>
+              <Ionicons name="book" size={16} color={COLORS.primary} />
               <Text style={styles.sourceText}>{m.source}</Text>
-              <Ionicons name="open-outline" size={14} color={COLORS.muted} />
             </TouchableOpacity>
           </>
         ) : (
