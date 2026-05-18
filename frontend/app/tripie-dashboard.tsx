@@ -52,11 +52,9 @@ export default function TripieDashboard() {
     save(next);
   };
 
-  const logout = () => {
-    Alert.alert("Cerrar sesión", "¿Quieres bloquear tu sesión del Tripié?", [
-      { text: "Cancelar", style: "cancel" },
-      { text: "Bloquear", onPress: async () => { await lock(); router.replace("/(tabs)/tripie"); } },
-    ]);
+  const logout = async () => {
+    await lock();
+    router.replace("/(tabs)/tripie");
   };
 
   const SECTIONS = {

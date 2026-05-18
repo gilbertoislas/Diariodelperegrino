@@ -43,11 +43,9 @@ export default function Examen() {
     await storage.secureSet(`examen_${today}`, txt);
   };
 
-  const lockSession = () => {
-    Alert.alert("Bloquear sesión", "¿Quieres bloquear tu sesión? Tendrás que ingresar tu contraseña de nuevo.", [
-      { text: "Cancelar", style: "cancel" },
-      { text: "Bloquear", onPress: async () => { await lock(); router.replace("/(tabs)"); } },
-    ]);
+  const lockSession = async () => {
+    await lock();
+    router.replace("/(tabs)");
   };
 
   if (authState !== "ok") {

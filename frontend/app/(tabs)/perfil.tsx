@@ -6,6 +6,7 @@ import { useRouter, useFocusEffect } from "expo-router";
 import { storage } from "@/src/utils/storage";
 import { hasAccount, getUserName, getCursillo, lock } from "@/src/utils/auth";
 import { setDarkMode } from "@/src/utils/themeContext";
+import { confirm, notify } from "@/src/utils/confirm";
 import { COLORS, SPACING, RADIUS } from "@/src/theme";
 
 export default function Perfil() {
@@ -39,18 +40,17 @@ export default function Perfil() {
   const toggleDark = async (v: boolean) => {
     setDarkModeState(v);
     await setDarkMode(v);
-    Alert.alert(
+    notify(
       v ? "Modo oscuro guardado 🌙" : "Modo claro guardado ☀",
-      "La preferencia se guardó. Cierra y vuelve a abrir la aplicación para que todos los colores se actualicen completamente."
+      "Cierra y vuelve a abrir la aplicación para que todos los colores se actualicen completamente."
     );
   };
 
   const createOrEditUser = () => {
     if (accountExists) {
-      Alert.alert(
-        "Cambiar usuario",
-        `Usuario actual: ${userName}\nCursillo: #${cursillo}\n\nPara cambiar credenciales, primero debes borrar tu cuenta y crear una nueva.`,
-        [{ text: "OK" }]
+      notify(
+        "Cuenta actual",
+        `Usuario: ${userName}\nCursillo: #${cursillo}\n\nPara cambiar credenciales, primero borra tu cuenta completa y crea una nueva.`
       );
     } else {
       router.push("/tripie-auth?mode=register");
@@ -58,78 +58,54 @@ export default function Perfil() {
   };
 
   const deleteTripieData = () => {
-    Alert.alert(
+    confirm(
       "Borrar registros del Tripié",
-      "Esto eliminará TODOS los registros diarios del Tripié (checklists y reflexiones). Tu cuenta y el Examen de Conciencia NO se borran.\n\n¿Continuar?",
-      [
-        { text: "Cancelar", style: "cancel" },
-        {
-          text: "Borrar Tripié",
-          style: "destructive",
-          onPress: async () => {
-            await storage.removeItem("tripie_entries");
-            Alert.alert("✓ Listo", "Se borraron todos los registros del Tripié. Tu cuenta sigue activa.");
-          },
-        },
-      ]
+      "Esto eliminará TODOS los registros diarios del Tripié (checklists y reflexiones). Tu cuenta y el Examen NO se borran. ¿Continuar?",
+      async () => {
+        await storage.removeItem("tripie_entries");
+        notify("✓ Listo", "Se borraron todos los registros del Tripié. Tu cuenta sigue activa.");
+      },
+      { confirmText: "Borrar Tripié", destructive: true }
     );
   };
 
-  const deleteExamenData = async () => {
-    Alert.alert(
+  const deleteExamenData = () => {
+    confirm(
       "Borrar registros del Examen",
-      "Esto eliminará TODAS las reflexiones diarias del Examen de Conciencia. Tu cuenta y el Tripié NO se borran.\n\n¿Continuar?",
-      [
-        { text: "Cancelar", style: "cancel" },
-        {
-          text: "Borrar Examen",
-          style: "destructive",
-          onPress: async () => {
-            // Examen entries are stored under secure keys examen_YYYY-MM-DD
-            // We iterate a wide window and clear each one (90 días hacia atrás y 7 adelante)
-            const today = new Date();
-            let count = 0;
-            for (let i = -7; i <= 90; i++) {
-              const d = new Date(today);
-              d.setDate(today.getDate() - i);
-              const key = `examen_${d.toISOString().slice(0, 10)}`;
-              await storage.secureRemove(key);
-              count++;
-            }
-            Alert.alert("✓ Listo", `Se borraron las reflexiones del Examen de Conciencia.`);
-          },
-        },
-      ]
+      "Esto eliminará TODAS las reflexiones diarias del Examen de Conciencia. Tu cuenta y el Tripié NO se borran. ¿Continuar?",
+      async () => {
+        const today = new Date();
+        for (let i = -7; i <= 90; i++) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          await storage.secureRemove(`examen_${d.toISOString().slice(0, 10)}`);
+        }
+        notify("✓ Listo", "Se borraron las reflexiones del Examen de Conciencia.");
+      },
+      { confirmText: "Borrar Examen", destructive: true }
     );
   };
 
   const deleteAccount = () => {
-    Alert.alert(
+    confirm(
       "Borrar cuenta completa",
-      "Esto eliminará tu cuenta (usuario, contraseña, cursillo), TODOS los registros del Tripié, TODOS los registros del Examen y todas tus preferencias. Esta acción no se puede deshacer.\n\n¿Continuar?",
-      [
-        { text: "Cancelar", style: "cancel" },
-        {
-          text: "Borrar todo",
-          style: "destructive",
-          onPress: async () => {
-            await storage.secureRemove("tripie_user");
-            await storage.secureRemove("tripie_pass");
-            await storage.secureRemove("tripie_cursillo");
-            await storage.removeItem("tripie_entries");
-            await lock();
-            // Clear examen entries window
-            const today = new Date();
-            for (let i = -7; i <= 90; i++) {
-              const d = new Date(today);
-              d.setDate(today.getDate() - i);
-              await storage.secureRemove(`examen_${d.toISOString().slice(0, 10)}`);
-            }
-            await refresh();
-            Alert.alert("✓ Listo", "Tu cuenta y todos los datos asociados fueron borrados.");
-          },
-        },
-      ]
+      "Esto eliminará: usuario, contraseña, cursillo, TODOS los registros del Tripié y TODAS las reflexiones del Examen. Esta acción NO se puede deshacer. ¿Continuar?",
+      async () => {
+        await storage.secureRemove("tripie_user");
+        await storage.secureRemove("tripie_pass");
+        await storage.secureRemove("tripie_cursillo");
+        await storage.removeItem("tripie_entries");
+        await lock();
+        const today = new Date();
+        for (let i = -7; i <= 90; i++) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          await storage.secureRemove(`examen_${d.toISOString().slice(0, 10)}`);
+        }
+        await refresh();
+        notify("✓ Listo", "Tu cuenta y todos los datos asociados fueron borrados.");
+      },
+      { confirmText: "Borrar todo", destructive: true }
     );
   };
 
