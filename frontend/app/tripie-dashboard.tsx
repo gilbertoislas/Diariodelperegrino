@@ -4,6 +4,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useFocusEffect } from "expo-router";
 import { hasAccount, isUnlocked, lock, getCursillo, getUserName } from "@/src/utils/auth";
+import { storage } from "@/src/utils/storage";
+import TripleRing, { TripleRingLegend } from "@/src/components/TripleRing";
 import { COLORS, SPACING, RADIUS } from "@/src/theme";
 
 export default function TripieHub() {
@@ -11,18 +13,39 @@ export default function TripieHub() {
   const [state, setState] = useState<"loading" | "ok">("loading");
   const [user, setUser] = useState("");
   const [cursillo, setCursillo] = useState("");
+  const [todayProgress, setTodayProgress] = useState({ piedad: 0, estudio: 0, accion: 0 });
+
+  const score = (entry: any, sec: string): number => {
+    if (!entry) return 0;
+    const items = Object.entries(entry[sec] || {}).filter(([k]) => k !== "reflexion");
+    const total = items.length;
+    const done = items.filter(([_, v]) => v === true).length;
+    return total === 0 ? 0 : done / total;
+  };
+
+  const loadProgress = useCallback(async () => {
+    const all = (await storage.getItem<any[]>("tripie_entries", [])) ?? [];
+    const today = new Date().toISOString().slice(0, 10);
+    const e = all.find((x) => x.date === today);
+    setTodayProgress({
+      piedad: score(e, "piedad"),
+      estudio: score(e, "estudio"),
+      accion: score(e, "accion"),
+    });
+  }, []);
 
   const check = useCallback(async () => {
     const unlocked = await isUnlocked();
     if (unlocked) {
       setUser(await getUserName());
       setCursillo(await getCursillo());
+      await loadProgress();
       setState("ok");
       return;
     }
     const exists = await hasAccount();
     router.replace(`/tripie-auth?mode=${exists ? "login" : "register"}` as any);
-  }, [router]);
+  }, [router, loadProgress]);
 
   useFocusEffect(useCallback(() => { check(); }, [check]));
 
@@ -56,6 +79,24 @@ export default function TripieHub() {
         {user ? <Text style={styles.userText}>Hola, {user}</Text> : null}
         {cursillo ? <Text style={styles.cursillo}>Cursillo #{cursillo} — ¡El mejor! 🌈</Text> : null}
         <Text style={styles.subtitle}>El Tripié del cuarto día se compone de 3 partes</Text>
+
+        <View style={styles.ringCard}>
+          <Text style={styles.ringTitle}>Avance de hoy</Text>
+          <TripleRing
+            size={200}
+            thickness={16}
+            gap={4}
+            piedad={todayProgress.piedad}
+            estudio={todayProgress.estudio}
+            accion={todayProgress.accion}
+            labelTop={`${Math.round(((todayProgress.piedad + todayProgress.estudio + todayProgress.accion) / 3) * 100)}%`}
+            labelBottom="HOY"
+          />
+          <TripleRingLegend />
+          <Text style={styles.ringHint}>
+            {Math.round(todayProgress.piedad * 100)}% Piedad · {Math.round(todayProgress.estudio * 100)}% Estudio · {Math.round(todayProgress.accion * 100)}% Acción
+          </Text>
+        </View>
 
         <TouchableOpacity testID="hub-registro" style={[styles.card, { backgroundColor: COLORS.primary }]} onPress={() => router.push("/tripie-registro")}>
           <View style={styles.cardLeft}><Ionicons name="checkmark-done-circle" size={28} color={COLORS.card} /></View>
@@ -107,4 +148,7 @@ const styles = StyleSheet.create({
   cardLabel: { color: "rgba(255,255,255,0.7)", fontSize: 10, fontWeight: "800", letterSpacing: 1.5 },
   cardTitle: { color: COLORS.card, fontSize: 16, fontWeight: "700", marginTop: 1 },
   cardSub: { color: "rgba(255,255,255,0.82)", fontSize: 12, marginTop: 2 },
+  ringCard: { backgroundColor: COLORS.card, borderRadius: RADIUS.xl, padding: SPACING.lg, alignItems: "center", marginBottom: SPACING.md, borderWidth: 1, borderColor: COLORS.border },
+  ringTitle: { color: COLORS.muted, fontSize: 11, fontWeight: "800", letterSpacing: 1.3, marginBottom: SPACING.md },
+  ringHint: { color: COLORS.inkSoft, fontSize: 12, marginTop: 10, textAlign: "center" },
 });

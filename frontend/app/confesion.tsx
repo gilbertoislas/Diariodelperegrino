@@ -1,9 +1,10 @@
-import { useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Pressable, LayoutAnimation, Platform, UIManager } from "react-native";
+import { useState, useEffect, useCallback } from "react";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Pressable, LayoutAnimation, Platform, UIManager, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useRouter, useFocusEffect } from "expo-router";
 import { CONFESION, ACTO_CONTRICION, PASOS_CONFESION, type ConfesionSeccion } from "@/src/data/confesion";
+import { hasAccount, isUnlocked, lock } from "@/src/utils/auth";
 import { COLORS, SPACING, RADIUS } from "@/src/theme";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -18,12 +19,40 @@ const SECTION_COLORS: Record<ConfesionSeccion["id"], { bg: string; chip: string 
 
 export default function Confesion() {
   const router = useRouter();
+  const [authState, setAuthState] = useState<"loading" | "ok">("loading");
   const [active, setActive] = useState<ConfesionSeccion["id"]>("dios");
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [showHelp, setShowHelp] = useState(false);
 
+  const checkAuth = useCallback(async () => {
+    const unlocked = await isUnlocked();
+    if (unlocked) {
+      setAuthState("ok");
+      return;
+    }
+    const exists = await hasAccount();
+    router.replace(`/tripie-auth?mode=${exists ? "login" : "register"}&redirect=confesion` as any);
+  }, [router]);
+
+  useFocusEffect(useCallback(() => { checkAuth(); }, [checkAuth]));
+
+  const lockSession = async () => {
+    await lock();
+    router.replace("/(tabs)/devociones");
+  };
+
   const section = CONFESION.find((s) => s.id === active)!;
   const totalChecked = Object.values(checked).filter(Boolean).length;
+
+  if (authState !== "ok") {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+          <ActivityIndicator color={COLORS.primary} />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   const toggle = (id: string) => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -41,10 +70,15 @@ export default function Confesion() {
         <TouchableOpacity onPress={() => router.back()} testID="back-btn" style={{ padding: 8 }}>
           <Ionicons name="chevron-back" size={26} color={COLORS.ink} />
         </TouchableOpacity>
-        <Text style={styles.topTitle}>Confesión</Text>
-        <TouchableOpacity onPress={() => setShowHelp((s) => !s)} testID="help-btn" style={{ padding: 8 }}>
-          <Ionicons name={showHelp ? "close-circle" : "help-circle"} size={24} color={COLORS.primary} />
-        </TouchableOpacity>
+        <Text style={styles.topTitle}>Confesión 🔒</Text>
+        <View style={{ flexDirection: "row" }}>
+          <TouchableOpacity onPress={() => setShowHelp((s) => !s)} testID="help-btn" style={{ padding: 8 }}>
+            <Ionicons name={showHelp ? "close-circle" : "help-circle"} size={24} color={COLORS.primary} />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={lockSession} testID="lock-btn" style={{ padding: 8 }}>
+            <Ionicons name="lock-closed" size={22} color={COLORS.primary} />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>

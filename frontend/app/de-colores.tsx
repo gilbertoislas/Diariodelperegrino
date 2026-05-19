@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -60,11 +60,11 @@ export default function DeColores() {
       <View style={styles.content}>
         <View style={styles.discWrap}>
           <View style={styles.disc}>
-            <Ionicons name="musical-notes" size={64} color={COLORS.gold} />
+            <Ionicons name="musical-notes" size={56} color={COLORS.gold} />
           </View>
         </View>
         <Text style={styles.title}>¡De Colores!</Text>
-        <Text style={styles.subtitle}>Himno del Cursillo · Versión completa</Text>
+        <Text style={styles.subtitle}>Himno del Cursillo · Karaoke</Text>
 
         {loading ? (
           <ActivityIndicator color={COLORS.gold} size="large" style={{ marginTop: 32 }} />
@@ -80,13 +80,32 @@ export default function DeColores() {
           </View>
         )}
 
+        <ScrollView style={styles.lyricsScroll} contentContainerStyle={styles.lyricsContent} showsVerticalScrollIndicator={false}>
         <Text style={styles.lyrics}>
-          De colores, de colores se visten los campos en la primavera.{"\n"}
-          De colores, de colores son los pajaritos que vienen de afuera.{"\n"}
-          De colores, de colores es el arco iris que vemos lucir.{"\n\n"}
-          Y por eso los grandes amores de muchos colores me gustan a mí.{"\n"}
-          Y por eso los grandes amores de muchos colores me gustan a mí.
+          {`De colores, de colores se visten los campos en la primavera.
+De colores, de colores son los pajaritos que vienen de afuera.
+De colores, de colores es el arco iris que vemos lucir.
+
+Y por eso los grandes amores de muchos colores me gustan a mí.
+Y por eso los grandes amores de muchos colores me gustan a mí.
+
+Canta el gallo, canta el gallo con el quiri quiri quiri quiri quiri,
+la gallina, la gallina con el cara cara cara cara cara,
+los polluelos, los polluelos con el pío pío pío pío pí.
+
+Y por eso los grandes amores de muchos colores me gustan a mí.
+Y por eso los grandes amores de muchos colores me gustan a mí.
+
+Jubilosos, jubilosos vivamos en gracia puesto que se puede,
+saciaremos, saciaremos la sed ardorosa del Rey que no muere.
+Jubilosos, jubilosos llevemos a Cristo un alma y mil más.
+
+Difundiendo la luz que ilumina la gracia divina del gran ideal.
+Difundiendo la luz que ilumina la gracia divina del gran ideal.
+
+¡De Colores! ¡De Colores! ¡El Cursillo es el mejor!`}
         </Text>
+        </ScrollView>
       </View>
     </SafeAreaView>
   );
@@ -101,8 +120,10 @@ const styles = StyleSheet.create({
   disc: { width: 200, height: 200, borderRadius: 100, backgroundColor: "rgba(0,0,0,0.25)", alignItems: "center", justifyContent: "center", borderWidth: 4, borderColor: COLORS.gold },
   title: { color: COLORS.gold, fontSize: 38, fontWeight: "800", letterSpacing: 1 },
   subtitle: { color: "rgba(255,255,255,0.8)", fontSize: 14, marginTop: 4, fontStyle: "italic" },
-  controls: { flexDirection: "row", alignItems: "center", gap: SPACING.lg, marginTop: SPACING.xl },
+  controls: { flexDirection: "row", alignItems: "center", gap: SPACING.lg, marginTop: SPACING.md },
   ctrlBtn: { width: 60, height: 60, borderRadius: 30, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center" },
   playBtn: { width: 80, height: 80, borderRadius: 40, backgroundColor: COLORS.gold, alignItems: "center", justifyContent: "center" },
-  lyrics: { color: "rgba(255,255,255,0.85)", textAlign: "center", marginTop: SPACING.xl, lineHeight: 22, fontStyle: "italic", paddingHorizontal: SPACING.md, fontSize: 13 },
+  lyricsScroll: { flex: 1, marginTop: SPACING.lg, width: "100%" },
+  lyricsContent: { paddingBottom: SPACING.xxl, paddingHorizontal: SPACING.md },
+  lyrics: { color: "rgba(255,255,255,0.92)", textAlign: "center", lineHeight: 26, fontSize: 16, fontWeight: "500" },
 });

@@ -12,6 +12,7 @@ const ITEMS = [
   { id: "santisimo", title: "Visita al Santísimo", subtitle: "Modo silencio contemplativo", icon: "flame", route: "/prayer/santisimo" },
   { id: "examen", title: "Examen de Conciencia", subtitle: "Diario espiritual", icon: "moon", route: "/examen" },
   { id: "confesion", title: "Confesión", subtitle: "Examen para confesarme: Dios · Prójimo · Uno mismo", icon: "shield-checkmark", route: "/confesion" },
+  { id: "vida-apostolica", title: "Vida Apostólica", subtitle: "Hora Apostólica · Retos espirituales", icon: "leaf", route: "/vida-apostolica" },
   { id: "horaapostolica", title: "Hora Apostólica", subtitle: "Lectura guiada", icon: "compass", route: "/prayer/horaapostolica" },
 ];
 

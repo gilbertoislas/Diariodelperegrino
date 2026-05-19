@@ -5,8 +5,8 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { lock } from "@/src/utils/auth";
 import { COLORS, SPACING } from "@/src/theme";
 
-// Sacred Heart of Jesus — public domain image (Wikimedia)
-const JESUS_IMG = "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Christus_Pantokrator_Sinai.jpg/600px-Christus_Pantokrator_Sinai.jpg";
+// Christ the Redeemer-style Jesus with open arms — Unsplash royalty-free
+const JESUS_IMG = "https://images.unsplash.com/photo-1505855602532-fa8341a13055?crop=entropy&cs=srgb&fm=jpg&w=900&q=85";
 
 const DARK_GREEN = "#0F2A1F";
 const DARK_GREEN_2 = "#1A3D2C";
