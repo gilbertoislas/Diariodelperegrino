@@ -87,7 +87,7 @@ export default function Home() {
               <Text style={styles.subtitle}>Paz y bien, hermano.</Text>
             </View>
             <View style={styles.jesusCircle}>
-              <Image source={{ uri: "https://images.unsplash.com/photo-1505855602532-fa8341a13055?crop=entropy&cs=srgb&fm=jpg&w=400&q=85" }} style={styles.jesusImg} />
+              <Image source={{ uri: "https://customer-assets.emergentagent.com/job_guia-fe-diaria/artifacts/2a4st5nj_image.png" }} style={styles.jesusImg} resizeMode="cover" />
             </View>
           </View>
         </View>

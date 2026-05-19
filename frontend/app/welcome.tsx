@@ -5,8 +5,8 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { lock } from "@/src/utils/auth";
 import { COLORS, SPACING } from "@/src/theme";
 
-// Christ the Redeemer-style Jesus with open arms — Unsplash royalty-free
-const JESUS_IMG = "https://images.unsplash.com/photo-1505855602532-fa8341a13055?crop=entropy&cs=srgb&fm=jpg&w=900&q=85";
+import { JESUS_IMAGE } from "@/src/data/images";
+const JESUS_IMG = JESUS_IMAGE;
 
 const DARK_GREEN = "#0F2A1F";
 const DARK_GREEN_2 = "#1A3D2C";
