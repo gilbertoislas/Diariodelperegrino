@@ -183,33 +183,35 @@ export default function Home() {
         <View style={{ height: SPACING.xxl }} />
       </ScrollView>
 
-      <Modal visible={editing} animationType="slide" onRequestClose={() => setEditing(false)} transparent>
-        <View style={styles.modalBg}>
-          <View style={styles.modalCard}>
-            <View style={styles.modalHead}>
-              <Text style={styles.modalTitle}>Personalizar Acceso Rápido</Text>
-              <TouchableOpacity testID="close-edit" onPress={() => setEditing(false)}>
-                <Ionicons name="close" size={26} color={COLORS.ink} />
-              </TouchableOpacity>
+      {editing && (
+        <Modal animationType="slide" onRequestClose={() => setEditing(false)} transparent>
+          <View style={styles.modalBg}>
+            <View style={styles.modalCard}>
+              <View style={styles.modalHead}>
+                <Text style={styles.modalTitle}>Personalizar Acceso Rápido</Text>
+                <TouchableOpacity testID="close-edit" onPress={() => setEditing(false)}>
+                  <Ionicons name="close" size={26} color={COLORS.ink} />
+                </TouchableOpacity>
+              </View>
+              <Text style={styles.modalSub}>Activa o desactiva las secciones que quieres ver.</Text>
+              <ScrollView style={{ maxHeight: 400 }}>
+                {Object.entries(ALL_QUICK).map(([id, it]) => {
+                  const on = quickIds.includes(id);
+                  return (
+                    <TouchableOpacity key={id} testID={`toggle-${id}`} onPress={() => toggle(id)} style={styles.modalRow}>
+                      <Ionicons name={it.icon} size={22} color={COLORS.primary} />
+                      <Text style={styles.modalRowLabel}>{it.label}</Text>
+                      <View style={[styles.toggle, on && styles.toggleOn]}>
+                        {on && <Ionicons name="checkmark" size={16} color={COLORS.card} />}
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
             </View>
-            <Text style={styles.modalSub}>Activa o desactiva las secciones que quieres ver.</Text>
-            <ScrollView style={{ maxHeight: 400 }}>
-              {Object.entries(ALL_QUICK).map(([id, it]) => {
-                const on = quickIds.includes(id);
-                return (
-                  <TouchableOpacity key={id} testID={`toggle-${id}`} onPress={() => toggle(id)} style={styles.modalRow}>
-                    <Ionicons name={it.icon} size={22} color={COLORS.primary} />
-                    <Text style={styles.modalRowLabel}>{it.label}</Text>
-                    <View style={[styles.toggle, on && styles.toggleOn]}>
-                      {on && <Ionicons name="checkmark" size={16} color={COLORS.card} />}
-                    </View>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
           </View>
-        </View>
-      </Modal>
+        </Modal>
+      )}
     </SafeAreaView>
   );
 }
