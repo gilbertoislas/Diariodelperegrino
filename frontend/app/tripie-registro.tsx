@@ -12,14 +12,14 @@ type Entry = {
   date: string;
   saved?: boolean;
   savedAt?: string;
-  piedad: { ofrecimiento: boolean; meditacion: boolean; misa: boolean; santisimo: boolean; otro: boolean; reflexion: string };
+  piedad: { ofrecimiento: boolean; meditacion: boolean; misa: boolean; santisimo: boolean; comunion: boolean; confesion: boolean; otro: boolean; reflexion: string };
   estudio: { evangelio: boolean; guia: boolean; otro: boolean; reflexion: string };
   accion: { contacto: boolean; testimonio: boolean; reunion: boolean; otro: boolean; reflexion: string };
 };
 
 const newEntry = (date: string): Entry => ({
   date,
-  piedad: { ofrecimiento: false, meditacion: false, misa: false, santisimo: false, otro: false, reflexion: "" },
+  piedad: { ofrecimiento: false, meditacion: false, misa: false, santisimo: false, comunion: false, confesion: false, otro: false, reflexion: "" },
   estudio: { evangelio: false, guia: false, otro: false, reflexion: "" },
   accion: { contacto: false, testimonio: false, reunion: false, otro: false, reflexion: "" },
 });
@@ -78,7 +78,7 @@ export default function TripieRegistro() {
 
   const SECTIONS = {
     piedad: { title: "Piedad", emoji: "🏠", question: "¿Cómo sentí la presencia del Señor hoy?", items: [
-      { key: "ofrecimiento", label: "Ofrecimiento" }, { key: "meditacion", label: "Meditación" }, { key: "misa", label: "Misa" }, { key: "santisimo", label: "Visita al Santísimo" }, { key: "otro", label: "Otro" },
+      { key: "ofrecimiento", label: "Ofrecimiento" }, { key: "meditacion", label: "Meditación" }, { key: "misa", label: "Misa" }, { key: "comunion", label: "Comunión" }, { key: "confesion", label: "Confesión" }, { key: "santisimo", label: "Visita al Santísimo" }, { key: "otro", label: "Otro" },
     ] },
     estudio: { title: "Estudio", emoji: "🙏", question: "¿Qué idea nueva iluminó mi mente?", items: [
       { key: "evangelio", label: "Lectura del Evangelio" }, { key: "guia", label: "Guía del Peregrino" }, { key: "otro", label: "Otro" },

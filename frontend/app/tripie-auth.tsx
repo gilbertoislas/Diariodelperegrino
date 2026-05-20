@@ -25,6 +25,7 @@ export default function TripieAuth() {
     else if (redirect === "examen-historial") router.replace("/examen-historial");
     else if (redirect === "cuarto-dia") router.replace("/cuarto-dia");
     else if (redirect === "confesion") router.replace("/confesion");
+    else if (redirect === "confesion-historial") router.replace("/confesion-historial");
     else router.replace("/tripie-dashboard");
   };
 

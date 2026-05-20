@@ -5,6 +5,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useFocusEffect } from "expo-router";
 import { CONFESION, ACTO_CONTRICION, PASOS_CONFESION, type ConfesionSeccion } from "@/src/data/confesion";
 import { hasAccount, isUnlocked, lock } from "@/src/utils/auth";
+import { addDraft } from "@/src/utils/confesionHistory";
+import { notify } from "@/src/utils/confirm";
 import { COLORS, SPACING, RADIUS } from "@/src/theme";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -64,6 +66,17 @@ export default function Confesion() {
     setChecked({});
   };
 
+  const saveDraft = async () => {
+    const draft = await addDraft(checked);
+    if (!draft) {
+      notify("Sin selección", "Marca al menos un punto antes de guardar el resumen.");
+      return;
+    }
+    notify("✓ Resumen guardado", `Se archivó tu examen con ${draft.items.length} punto(s). Puedes revisarlo cuando te prepares para confesarte.`);
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setChecked({});
+  };
+
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <View style={styles.topbar}>
@@ -72,6 +85,9 @@ export default function Confesion() {
         </TouchableOpacity>
         <Text style={styles.topTitle}>Confesión 🔒</Text>
         <View style={{ flexDirection: "row" }}>
+          <TouchableOpacity onPress={() => router.push("/confesion-historial")} testID="archive-btn" style={{ padding: 8 }}>
+            <Ionicons name="archive" size={22} color={COLORS.primary} />
+          </TouchableOpacity>
           <TouchableOpacity onPress={() => setShowHelp((s) => !s)} testID="help-btn" style={{ padding: 8 }}>
             <Ionicons name={showHelp ? "close-circle" : "help-circle"} size={24} color={COLORS.primary} />
           </TouchableOpacity>
@@ -162,6 +178,12 @@ export default function Confesion() {
           </View>
         )}
 
+        <TouchableOpacity onPress={saveDraft} style={styles.saveBtn} testID="save-draft-btn">
+          <Ionicons name="archive" size={18} color={COLORS.card} />
+          <Text style={styles.saveText}>Guardar resumen para confesarme</Text>
+        </TouchableOpacity>
+
+
         <TouchableOpacity onPress={reset} style={styles.resetBtn} testID="reset-btn">
           <Ionicons name="refresh" size={16} color={COLORS.primary} />
           <Text style={styles.resetText}>Reiniciar examen</Text>
@@ -217,6 +239,8 @@ const styles = StyleSheet.create({
   summaryText: { flex: 1, color: COLORS.card, fontSize: 13, lineHeight: 19 },
   resetBtn: { flexDirection: "row", alignSelf: "center", alignItems: "center", gap: 6, marginTop: SPACING.md, padding: 8 },
   resetText: { color: COLORS.primary, fontWeight: "700" },
+  saveBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: COLORS.primary, paddingVertical: 12, paddingHorizontal: 18, borderRadius: RADIUS.md, marginTop: SPACING.lg },
+  saveText: { color: COLORS.card, fontWeight: "700", fontSize: 14 },
   quoteBox: { backgroundColor: "#FDF5EA", padding: SPACING.md, borderRadius: RADIUS.md, marginTop: SPACING.lg },
   quote: { color: COLORS.inkSoft, fontStyle: "italic", lineHeight: 22, fontSize: 14, textAlign: "center" },
 });

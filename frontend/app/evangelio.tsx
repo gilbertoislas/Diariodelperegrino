@@ -1,18 +1,24 @@
 import { useEffect, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { staleWhileRevalidate, CACHE_KEYS } from "@/src/utils/dailyCache";
 import { COLORS, SPACING, RADIUS } from "@/src/theme";
-
-const BACKEND = process.env.EXPO_PUBLIC_BACKEND_URL;
 
 export default function Evangelio() {
   const router = useRouter();
   const [g, setG] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`${BACKEND}/api/gospel/today`).then((r) => r.json()).then(setG).catch(() => {});
+    let mounted = true;
+    staleWhileRevalidate<any>(CACHE_KEYS.gospel, "/api/gospel/today", (data) => {
+      if (!mounted) return;
+      setG(data);
+      setLoading(false);
+    }).finally(() => { if (mounted) setLoading(false); });
+    return () => { mounted = false; };
   }, []);
 
   return (
