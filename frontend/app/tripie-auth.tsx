@@ -22,6 +22,7 @@ export default function TripieAuth() {
 
   const goNext = () => {
     if (redirect === "examen") router.replace("/examen");
+    else if (redirect === "examen-historial") router.replace("/examen-historial");
     else if (redirect === "cuarto-dia") router.replace("/cuarto-dia");
     else if (redirect === "confesion") router.replace("/confesion");
     else router.replace("/tripie-dashboard");

@@ -7,7 +7,7 @@ import { COLORS, SPACING, RADIUS } from "@/src/theme";
 
 const ITEMS = [
   { id: "misa", title: "La Santa Misa", subtitle: "Paso a paso: ritos, palabra, eucaristía", icon: "book", route: "/misa" },
-  { id: "rosario", title: "Santo Rosario", subtitle: "Misterios del día • Audio guiado", icon: "flower", route: "/rosario" },
+  { id: "rosario", title: "Santo Rosario", subtitle: "Misterios del día con texto guiado", icon: "flower", route: "/rosario" },
   { id: "viacrucis", title: "Vía Crucis", subtitle: "Las 14 estaciones", icon: "git-branch", route: "/viacrucis" },
   { id: "sabatina", title: "Felicitación Sabatina", subtitle: "A la Virgen Inmaculada", icon: "star", route: "/prayer/sabatina" },
   { id: "santisimo", title: "Visita al Santísimo", subtitle: "Modo silencio contemplativo", icon: "flame", route: "/prayer/santisimo" },

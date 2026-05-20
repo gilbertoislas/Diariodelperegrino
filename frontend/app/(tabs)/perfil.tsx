@@ -168,12 +168,13 @@ export default function Perfil() {
 
         <Section title="Audio">
           <View style={styles.row}>
-            <Ionicons name="mic" size={20} color={COLORS.primary} />
-            <Text style={styles.rowLabel}>Voz de lectura</Text>
-          </View>
-          <View style={styles.segment}>
-            <SegBtn label="Femenina" active={voice === "female"} onPress={() => { setVoice("female"); save("pref_voice", "female"); }} testID="voice-female" />
-            <SegBtn label="Masculina" active={voice === "male"} onPress={() => { setVoice("male"); save("pref_voice", "male"); }} testID="voice-male" />
+            <Ionicons name="musical-notes" size={20} color={COLORS.primary} />
+            <Text style={styles.rowLabel}>Himno "De Colores"</Text>
+            <View style={{ flex: 1 }} />
+            <TouchableOpacity onPress={() => router.push("/de-colores")} testID="open-decolores" style={styles.openLink}>
+              <Text style={styles.openLinkText}>Abrir</Text>
+              <Ionicons name="chevron-forward" size={16} color={COLORS.primary} />
+            </TouchableOpacity>
           </View>
         </Section>
 
@@ -304,6 +305,8 @@ const styles = StyleSheet.create({
   footer: { textAlign: "center", color: COLORS.muted, fontSize: 12, marginTop: SPACING.xl, lineHeight: 18 },
   timeRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, paddingLeft: 28, borderTopWidth: 1, borderTopColor: COLORS.border },
   timeText: { color: COLORS.primary, fontWeight: "700", fontSize: 15 },
+  openLink: { flexDirection: "row", alignItems: "center", gap: 4, paddingVertical: 6, paddingHorizontal: 8 },
+  openLinkText: { color: COLORS.primary, fontWeight: "700" },
   modalBg: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
   timeModal: { backgroundColor: COLORS.bg, padding: SPACING.lg, borderTopLeftRadius: 20, borderTopRightRadius: 20 },
   timeModalHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: SPACING.md },

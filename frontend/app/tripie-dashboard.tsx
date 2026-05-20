@@ -16,11 +16,14 @@ export default function TripieHub() {
   const [todayProgress, setTodayProgress] = useState({ piedad: 0, estudio: 0, accion: 0 });
 
   const score = (entry: any, sec: string): number => {
+    // Cada sección vale 1/3 del día. Se considera "cumplida" si HAY al menos:
+    //  - un checkbox marcado, o
+    //  - texto en la reflexión.
     if (!entry) return 0;
-    const items = Object.entries(entry[sec] || {}).filter(([k]) => k !== "reflexion");
-    const total = items.length;
-    const done = items.filter(([_, v]) => v === true).length;
-    return total === 0 ? 0 : done / total;
+    const block = entry[sec] || {};
+    const anyChecked = Object.entries(block).some(([k, v]) => k !== "reflexion" && v === true);
+    const hasNote = typeof block.reflexion === "string" && block.reflexion.trim().length > 0;
+    return anyChecked || hasNote ? 1 : 0;
   };
 
   const loadProgress = useCallback(async () => {

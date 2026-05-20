@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useFocusEffect } from "expo-router";
 import { EXAMEN_CONCIENCIA_PASOS } from "@/src/data/prayers";
 import { storage } from "@/src/utils/storage";
 import { hasAccount, isUnlocked, lock } from "@/src/utils/auth";
+import { addExamen } from "@/src/utils/examenHistory";
 import { notify } from "@/src/utils/confirm";
 import { COLORS, SPACING, RADIUS } from "@/src/theme";
 
@@ -51,9 +52,13 @@ export default function Examen() {
 
   const saveDay = async () => {
     const today = new Date().toISOString().slice(0, 10);
-    // Note is already auto-saved per change. We just stamp a "saved" flag.
+    if (!note.trim()) {
+      notify("Sin texto", "Escribe tu reflexión del día antes de guardar.");
+      return;
+    }
+    await addExamen(note);
     await storage.secureSet(`examen_${today}_saved`, new Date().toISOString());
-    notify("✓ Día guardado", `Tu Examen de Conciencia del ${today} quedó guardado. Formulario limpio para el siguiente día.`);
+    notify("✓ Examen guardado", `Tu Examen de Conciencia del ${today} quedó guardado en el historial. Se mantendrá 30 días.`);
     setNote("");
     await storage.secureSet(`examen_${today}`, "");
     setStep(0);
@@ -77,9 +82,14 @@ export default function Examen() {
           <Ionicons name="chevron-back" size={26} color={COLORS.ink} />
         </TouchableOpacity>
         <Text style={styles.topTitle}>Examen 🔒</Text>
-        <TouchableOpacity onPress={lockSession} testID="lock-examen-btn" style={{ padding: 8 }}>
-          <Ionicons name="lock-closed" size={22} color={COLORS.primary} />
-        </TouchableOpacity>
+        <View style={{ flexDirection: "row" }}>
+          <TouchableOpacity onPress={() => router.push("/examen-historial")} testID="historial-btn" style={{ padding: 8 }}>
+            <Ionicons name="time" size={22} color={COLORS.primary} />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={lockSession} testID="lock-examen-btn" style={{ padding: 8 }}>
+            <Ionicons name="lock-closed" size={22} color={COLORS.primary} />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>

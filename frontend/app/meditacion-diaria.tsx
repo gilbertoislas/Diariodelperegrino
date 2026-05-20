@@ -1,18 +1,24 @@
 import { useEffect, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { staleWhileRevalidate, CACHE_KEYS } from "@/src/utils/dailyCache";
 import { COLORS, SPACING, RADIUS } from "@/src/theme";
-
-const BACKEND = process.env.EXPO_PUBLIC_BACKEND_URL;
 
 export default function MeditacionDiaria() {
   const router = useRouter();
   const [m, setM] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`${BACKEND}/api/meditacion-diaria`).then((r) => r.json()).then(setM).catch(() => {});
+    let mounted = true;
+    staleWhileRevalidate<any>(CACHE_KEYS.meditacion, "/api/meditacion-diaria", (data) => {
+      if (!mounted) return;
+      setM(data);
+      setLoading(false);
+    }).finally(() => { if (mounted) setLoading(false); });
+    return () => { mounted = false; };
   }, []);
 
   return (
@@ -38,8 +44,13 @@ export default function MeditacionDiaria() {
               <Text style={styles.sourceText}>{m.source}</Text>
             </TouchableOpacity>
           </>
+        ) : loading ? (
+          <View style={{ alignItems: "center", paddingTop: 40 }}>
+            <ActivityIndicator color={COLORS.primary} size="large" />
+            <Text style={[styles.body, { marginTop: 16, textAlign: "center" }]}>Cargando meditación...</Text>
+          </View>
         ) : (
-          <Text style={styles.body}>Cargando...</Text>
+          <Text style={styles.body}>No se pudo cargar la meditación. Revisa tu conexión.</Text>
         )}
       </ScrollView>
     </SafeAreaView>

@@ -39,8 +39,13 @@ export default function Evangelio() {
               </View>
             ) : null}
           </>
+        ) : loading ? (
+          <View style={{ alignItems: "center", paddingTop: 40 }}>
+            <ActivityIndicator color={COLORS.primary} size="large" />
+            <Text style={[styles.body, { marginTop: 16, textAlign: "center" }]}>Cargando lecturas...</Text>
+          </View>
         ) : (
-          <Text style={styles.body}>Cargando...</Text>
+          <Text style={styles.body}>No se pudo cargar el evangelio. Revisa tu conexión.</Text>
         )}
       </ScrollView>
     </SafeAreaView>

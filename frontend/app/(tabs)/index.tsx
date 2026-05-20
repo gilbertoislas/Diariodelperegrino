@@ -5,9 +5,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useFocusEffect } from "expo-router";
 import { storage } from "@/src/utils/storage";
 import { isUnlocked, hasAccount } from "@/src/utils/auth";
+import { staleWhileRevalidate, prefetchDailyContent, CACHE_KEYS } from "@/src/utils/dailyCache";
 import { COLORS, SPACING, RADIUS } from "@/src/theme";
-
-const BACKEND = process.env.EXPO_PUBLIC_BACKEND_URL;
 
 // All available quick-access items
 const ALL_QUICK: Record<string, { icon: any; label: string; route: string }> = {
@@ -35,27 +34,27 @@ export default function Home() {
   const [quickIds, setQuickIds] = useState<string[]>(DEFAULT_QUICK);
   const [editing, setEditing] = useState(false);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
-    try {
-      const p = await fetch(`${BACKEND}/api/prayer-of-the-day`).then((r) => r.json());
-      setMoment(p.moment);
-      setPrayerId(p.prayer_id);
-      const g = await fetch(`${BACKEND}/api/gospel/today`).then((r) => r.json());
-      setGospel(g);
-    } catch (e) {
-      console.log("home load err", e);
-    } finally {
-      setLoading(false);
-    }
-  };
+    // Caché primero, luego refresca
+    staleWhileRevalidate<any>(CACHE_KEYS.prayer, "/api/prayer-of-the-day", (p) => {
+      setMoment(p.moment || "mañana");
+      setPrayerId(p.prayer_id || "ofrecimiento_obras");
+    });
+    staleWhileRevalidate<any>(CACHE_KEYS.gospel, "/api/gospel/today", (g) => setGospel(g))
+      .finally(() => setLoading(false));
+  }, []);
 
   const loadQuick = useCallback(async () => {
     const saved = (await storage.getItem<string[]>("quick_access", DEFAULT_QUICK)) ?? DEFAULT_QUICK;
     setQuickIds(saved);
   }, []);
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    // Prefetch otras lecturas en background
+    prefetchDailyContent();
+  }, [load]);
   useFocusEffect(useCallback(() => { loadQuick(); }, [loadQuick]));
 
   const toggle = async (id: string) => {

@@ -82,28 +82,62 @@ export default function DeColores() {
 
         <ScrollView style={styles.lyricsScroll} contentContainerStyle={styles.lyricsContent} showsVerticalScrollIndicator={false}>
         <Text style={styles.lyrics}>
-          {`De colores, de colores se visten los campos en la primavera.
-De colores, de colores son los pajaritos que vienen de afuera.
-De colores, de colores es el arco iris que vemos lucir.
+{`De colores, de colores
+se visten los campos en la primavera.
+De colores, de colores
+son los pajarillos que vienen de fuera.
+De colores, de colores
+es el arcoíris que vemos lucir.
 
-Y por eso los grandes amores de muchos colores me gustan a mí.
-Y por eso los grandes amores de muchos colores me gustan a mí.
+Y por eso los grandes amores
+de muchos colores me gustan a mí.
+Y por eso los grandes amores
+de muchos colores me gustan a mí.
 
-Canta el gallo, canta el gallo con el quiri quiri quiri quiri quiri,
-la gallina, la gallina con el cara cara cara cara cara,
-los polluelos, los polluelos con el pío pío pío pío pí.
+De colores, de colores
+brillantes y finos se viste la aurora.
+De colores, de colores
+son los mil reflejos que el sol atezora.
+De colores, de colores
+se viste el diamante que vemos lucir.
 
-Y por eso los grandes amores de muchos colores me gustan a mí.
-Y por eso los grandes amores de muchos colores me gustan a mí.
+Y por eso los grandes amores
+de muchos colores me gustan a mí.
+Y por eso los grandes amores
+de muchos colores me gustan a mí.
 
-Jubilosos, jubilosos vivamos en gracia puesto que se puede,
-saciaremos, saciaremos la sed ardorosa del Rey que no muere.
-Jubilosos, jubilosos llevemos a Cristo un alma y mil más.
+De colores, de colores
+se visten los campos en la primavera.
+De colores, de colores
+son los pajarillos que vienen de fuera.
+De colores, de colores
+es el arcoíris que vemos lucir.
 
-Difundiendo la luz que ilumina la gracia divina del gran ideal.
-Difundiendo la luz que ilumina la gracia divina del gran ideal.
+Jubilosos, jubilosos
+vivamos en gracia y porque se puede.
+Saciaremos, saciaremos
+la sed ardorosa del Rey que no muere.
+Jubilosos, jubilosos
+llevemos a Cristo un alma y mil más,
+difundiendo la luz que ilumina
+la gracia divina y el gran ideal.
+Difundiendo la luz que ilumina
+la gracia divina y el gran ideal.
 
-¡De Colores! ¡De Colores! ¡El Cursillo es el mejor!`}
+De colores, de colores
+se viste la flor de las flores, María.
+De colores, de colores
+de gracia se viste la Madre del Día.
+De colores, de colores
+de gracia se visten sus hijos también.
+
+Que la noche del mundo ha pasado
+porque ella ha alumbrado la luz en Belén.
+Que la noche del mundo ha pasado
+porque ella ha alumbrado la luz en Belén.
+
+¡De Colores! ¡De Colores!
+¡El Cursillo es el mejor!`}
         </Text>
         </ScrollView>
       </View>
